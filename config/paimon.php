@@ -9,7 +9,18 @@ return [
     'whatsapp'         => '6281997852630',
     'payment_ttl_hours' => 3,
 
-    'kategori' => ['Exploration', 'End-Game', 'Event', 'Maintenance'],
+    'kategori' => [
+        'Archon Quest',
+        'Story',
+        'Quest',
+        'Event',
+        'Explore (Main World)',
+        'Explore (Side World)',
+        'Explore',
+        'Daily Piloting',
+        'End Game',
+        'Other Services',
+    ],
 
     'login_via' => ['HoYoverse (Email / Username)', 'Google', 'Facebook', 'Apple'],
     'servers'   => ['Asia', 'America', 'Europe', 'TW/HK/MO'],

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Game;
 use App\Models\Service;
 use App\Models\User;
@@ -87,7 +88,7 @@ class AdminCatalogTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.services.store'), [
                 'game_id' => $genshin->id,
-                'kategori' => 'End-Game',
+                'kategori' => 'End Game',
                 'nama_layanan' => 'Stygian Onslaught Clear',
                 'harga' => 125000,
                 'estimasi_hari' => 2,
@@ -100,7 +101,7 @@ class AdminCatalogTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.services.index', [
                 'game' => $genshin->id,
-                'kategori' => 'End-Game',
+                'kategori' => 'End Game',
                 'q' => 'Stygian',
             ]))
             ->assertOk()
@@ -126,6 +127,61 @@ class AdminCatalogTest extends TestCase
             ->assertRedirect();
 
         $this->assertDatabaseMissing('services', ['id' => $service->id]);
+    }
+
+    public function test_admin_can_crud_categories_and_sync_services(): void
+    {
+        $this->seed(PaimonSeeder::class);
+        $admin = User::where('email', 'admin@paimon.test')->firstOrFail();
+        $genshin = Game::where('slug', 'genshin-impact')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.categories.store'), [
+                'nama' => 'Co-op Boss',
+            ])
+            ->assertRedirect();
+
+        $category = Category::where('slug', 'co-op-boss')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.services.store'), [
+                'game_id' => $genshin->id,
+                'kategori' => 'Co-op Boss',
+                'nama_layanan' => 'Weekly Boss Clear',
+                'harga' => 60000,
+                'estimasi_hari' => 1,
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.categories.destroy', $category->id))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('categories', ['id' => $category->id]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.categories.update', $category->id), [
+                'edit_nama' => 'Weekly Boss',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('categories', [
+            'id' => $category->id,
+            'nama' => 'Weekly Boss',
+            'slug' => 'weekly-boss',
+        ]);
+        $this->assertDatabaseHas('services', [
+            'nama_layanan' => 'Weekly Boss Clear',
+            'kategori' => 'Weekly Boss',
+        ]);
+
+        Service::where('nama_layanan', 'Weekly Boss Clear')->delete();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.categories.destroy', $category->id))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('categories', ['id' => $category->id]);
     }
 
     public function test_storefront_displays_games_pricelist_and_allows_customer_order(): void

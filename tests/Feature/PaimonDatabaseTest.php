@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Booster;
+use App\Models\Category;
 use App\Models\Game;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -20,17 +21,18 @@ class PaimonDatabaseTest extends TestCase
     {
         $this->seed(PaimonSeeder::class);
 
+        $this->assertDatabaseCount('categories', 10);
         $this->assertDatabaseCount('games', 3);
-        $this->assertDatabaseCount('services', 22);
+        $this->assertDatabaseCount('services', 120);
         $this->assertDatabaseCount('boosters', 3);
 
         $genshin = Game::where('slug', 'genshin-impact')->firstOrFail();
         $hsr = Game::where('slug', 'honkai-star-rail')->firstOrFail();
         $zzz = Game::where('slug', 'zenless-zone-zero')->firstOrFail();
 
-        $this->assertCount(11, $genshin->services);
-        $this->assertCount(7, $hsr->services);
-        $this->assertCount(4, $zzz->services);
+        $this->assertCount(55, $genshin->services);
+        $this->assertCount(30, $hsr->services);
+        $this->assertCount(35, $zzz->services);
         $this->assertTrue(Service::where('estimasi_jam', '<=', 0)->doesntExist());
 
         $admin = User::where('email', 'admin@paimon.test')->firstOrFail();
@@ -90,5 +92,59 @@ class PaimonDatabaseTest extends TestCase
         $this->assertSame($order->id, $booster->activeOrder->id);
         $this->assertCount(1, $customer->orders);
         $this->assertCount(1, $order->items);
+    }
+
+    public function test_paimon_seeder_preserves_admin_edits_and_avoids_duplicates(): void
+    {
+        $this->seed(PaimonSeeder::class);
+
+        $genshin = Game::where('slug', 'genshin-impact')->firstOrFail();
+        $genshin->update([
+            'nama_game' => 'Genshin Impact Asia',
+            'slug' => 'genshin-impact-asia',
+            'deskripsi' => 'Diedit oleh admin',
+        ]);
+
+        $category = Category::where('slug', 'archon-quest')->firstOrFail();
+        $category->update([
+            'nama' => 'Misi Utama',
+            'slug' => 'misi-utama',
+        ]);
+
+        $editedService = Service::where('game_id', $genshin->id)->firstOrFail();
+        $editedService->update(['harga' => 999999]);
+
+        $deletedService = Service::where('game_id', $genshin->id)
+            ->where('id', '!=', $editedService->id)
+            ->firstOrFail();
+        $deletedService->delete();
+
+        $this->seed(PaimonSeeder::class);
+        $this->seed(PaimonSeeder::class);
+
+        $this->assertDatabaseCount('users', 2);
+        $this->assertDatabaseCount('categories', 10);
+        $this->assertDatabaseCount('games', 3);
+        $this->assertDatabaseCount('services', 119);
+        $this->assertDatabaseCount('boosters', 3);
+
+        $this->assertSame('Genshin Impact Asia', $genshin->fresh()->nama_game);
+        $this->assertSame('Diedit oleh admin', $genshin->fresh()->deskripsi);
+        $this->assertSame('Misi Utama', $category->fresh()->nama);
+        $this->assertSame(999999, $editedService->fresh()->harga);
+        $this->assertDatabaseMissing('services', ['id' => $deletedService->id]);
+    }
+
+    public function test_paimon_seeder_skips_missing_games_or_categories_without_crashing(): void
+    {
+        $this->seed(PaimonSeeder::class);
+
+        Game::where('slug', 'genshin-impact')->delete();
+        Service::query()->delete();
+
+        $this->seed(PaimonSeeder::class);
+
+        $this->assertDatabaseCount('games', 2);
+        $this->assertDatabaseCount('services', 65);
     }
 }

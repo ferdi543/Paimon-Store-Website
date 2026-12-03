@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Game;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
@@ -18,6 +19,7 @@ class ServiceController extends Controller
     public function index(Request $request): View
     {
         $games = Game::withCount('services')->orderBy('id')->get();
+        $categories = Category::withCount('services')->orderBy('id')->get();
         $search = trim((string) $request->query('q', ''));
         $gameId = $request->query('game');
         $kategori = $request->query('kategori');
@@ -31,7 +33,7 @@ class ServiceController extends Controller
             ->orderBy('harga')
             ->get();
 
-        return view('admin.services.index', compact('games', 'services'));
+        return view('admin.services.index', compact('games', 'services', 'categories'));
     }
 
     /**
@@ -75,7 +77,7 @@ class ServiceController extends Controller
     {
         return $request->validate([
             'game_id' => ['required', 'integer', 'exists:games,id'],
-            'kategori' => ['required', 'string', Rule::in(config('paimon.kategori'))],
+            'kategori' => ['required', 'string', Rule::exists('categories', 'nama')],
             'nama_layanan' => ['required', 'string', 'max:150'],
             'harga' => ['required', 'integer', 'min:0'],
             'estimasi_hari' => ['required', 'integer', 'min:1', 'max:365'],
