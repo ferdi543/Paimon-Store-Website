@@ -40,8 +40,13 @@ class Game extends Model
             return null;
         }
 
-        return Str::startsWith($this->gambar, ['http://', 'https://'])
-            ? $this->gambar
+        if (Str::startsWith($this->gambar, ['http://', 'https://'])) {
+            return $this->gambar;
+        }
+
+        // File bawaan proyek di public/img (mis. img/games/xxx.webp); selain itu hasil upload di storage/public.
+        return Str::startsWith($this->gambar, 'img/')
+            ? asset($this->gambar)
             : asset('storage/'.$this->gambar);
     }
 }

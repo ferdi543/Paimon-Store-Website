@@ -32,7 +32,7 @@ class PaimonSeeder extends Seeder
 
         $games = [
             ['nama_game' => 'Genshin Impact', 'slug' => 'genshin-impact', 'developer' => 'Hoyoverse', 'deskripsi' => 'Open world action RPG dari Hoyoverse', 'gambar' => 'https://i.pinimg.com/736x/dd/d6/7a/ddd67a00297de983b9c275294f4e66b6.jpg', 'icon' => null, 'theme' => 'gi'],
-            ['nama_game' => 'Honkai: Star Rail', 'slug' => 'honkai-star-rail', 'developer' => 'Hoyoverse', 'deskripsi' => 'Turn-based space fantasy RPG', 'gambar' => null, 'icon' => 'bi-train-front', 'theme' => 'hsr'],
+            ['nama_game' => 'Honkai: Star Rail', 'slug' => 'honkai-star-rail', 'developer' => 'Hoyoverse', 'deskripsi' => 'Turn-based space fantasy RPG', 'gambar' => 'img/games/honkai-star-rail.webp', 'icon' => 'bi-train-front', 'theme' => 'hsr'],
             ['nama_game' => 'Zenless Zone Zero', 'slug' => 'zenless-zone-zero', 'developer' => 'Hoyoverse', 'deskripsi' => 'Urban fantasy action RPG', 'gambar' => null, 'icon' => 'bi-lightning-charge', 'theme' => 'zzz'],
         ];
 

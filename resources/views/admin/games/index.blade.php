@@ -3,18 +3,33 @@
 @section('title', 'Daftar Game')
 
 @section('content')
-<div class="ph"><div><h2>Daftar Game</h2><p>Game yang tersedia untuk dipesan di toko.</p></div><button type="button" class="btn btn-cta" data-bs-toggle="modal" data-bs-target="#gm">Tambah Game</button></div>
-<form method="GET" action="{{ route('admin.games.index') }}" class="tools"><div class="search"><i class="bi bi-search"></i><input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari game" aria-label="Cari"></div></form>
+<div class="ph d-flex justify-content-between align-items-center flex-wrap gap-2"><p class="muted">{{ $games->count() }} game tersedia untuk dipesan di toko.</p><button type="button" class="btn btn-cta" data-bs-toggle="modal" data-bs-target="#gm"><i class="bi bi-plus-lg me-1"></i>Tambah Game</button></div>
+<form method="GET" action="{{ route('admin.games.index') }}" class="tools"><div class="search"><i class="bi bi-search"></i><input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari nama game atau developer" aria-label="Cari"></div></form>
 
-<div class="glass p-3 table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Nama</th><th>Developer</th><th>Deskripsi</th><th>Gambar</th><th></th></tr></thead><tbody>
-@forelse($games as $g)
-<tr><td>{{ $g->nama_game }}</td><td>{{ $g->developer ?: '-' }}</td><td>{{ $g->deskripsi }}</td><td>{{ $g->gambar ? basename($g->gambar) : '-' }}</td>
-<td class="text-end text-nowrap"><button type="button" class="btn btn-gold btn-sm" data-bs-toggle="modal" data-bs-target="#gm" data-id="{{ $g->id }}" data-nama_game="{{ $g->nama_game }}" data-developer="{{ $g->developer }}" data-deskripsi="{{ $g->deskripsi }}">Edit</button>
-<form action="{{ route('admin.games.destroy', $g->id) }}" method="POST" class="d-inline">@csrf @method('DELETE')<button type="submit" class="btn btn-outline-danger btn-sm rounded-pill" onclick="return confirm('Hapus game ini? Semua layanannya ikut terhapus.')">Hapus</button></form></td></tr>
-@empty
-<tr><td colspan="5" class="text-center muted py-4">Belum ada game.</td></tr>
-@endforelse
-</tbody></table></div>
+<div class="gm-grid">
+@foreach($games as $g)
+<article class="gcard">
+<div class="gcard-cover">
+@include('partials.game-art', ['game' => $g, 'base' => 'gcover'])
+<span class="gcard-pill"><i class="bi bi-tags"></i>{{ $g->services_count }} layanan</span>
+</div>
+<div class="gcard-body">
+<h5>{{ $g->nama_game }}</h5>
+<small class="muted">{{ $g->developer ?: 'Developer belum diisi' }}</small>
+<p>{{ $g->deskripsi }}</p>
+@if($g->services_min_harga)<div class="gcard-price">Mulai <b>Rp {{ number_format($g->services_min_harga, 0, ',', '.') }}</b></div>@endif
+</div>
+<div class="gcard-foot">
+<a class="gcard-link" href="{{ route('admin.services.index', ['game' => $g->id]) }}">Lihat layanan</a>
+<div class="text-nowrap">
+<button type="button" class="btn btn-gold btn-sm" data-bs-toggle="modal" data-bs-target="#gm" data-id="{{ $g->id }}" data-nama_game="{{ $g->nama_game }}" data-developer="{{ $g->developer }}" data-deskripsi="{{ $g->deskripsi }}"><i class="bi bi-pencil me-1"></i>Edit</button>
+<form action="{{ route('admin.games.destroy', $g->id) }}" method="POST" class="d-inline">@csrf @method('DELETE')<button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Hapus {{ $g->nama_game }}" onclick="return confirm('Hapus game ini? Semua layanannya ikut terhapus.')"><i class="bi bi-trash"></i></button></form>
+</div>
+</div>
+</article>
+@endforeach
+<button type="button" class="gcard gcard-add" data-bs-toggle="modal" data-bs-target="#gm"><i class="bi bi-plus-circle"></i><span>{{ request('q') && $games->isEmpty() ? 'Game tidak ditemukan. Tambah game baru' : 'Tambah game baru' }}</span></button>
+</div>
 @endsection
 
 @push('modals')

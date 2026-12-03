@@ -1,0 +1,202 @@
+/* Panel admin Paimon Store: layout bergaya client area (sidebar gradasi, topbar, kartu statistik).
+   Dimuat setelah style.css agar menimpa gaya admin lama. Warna mengikuti tema toko (navy + cyan). */
+body.adm{--side-w:262px;--g1:#1b5fa8;--g2:#0f7fa6;--g3:#1fb39a;--ink:#06142e}
+body.adm .adm-body{margin-left:var(--side-w);min-height:100vh}
+body.adm .main{margin-left:0;padding:1.25rem 2rem 2.5rem}
+
+/* Sidebar */
+body.adm .side{width:var(--side-w);min-height:100vh;height:100vh;overflow-y:auto;z-index:1040;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);border-right:0;padding:1.4rem 1rem 1rem}
+body.adm .side-logo{display:flex;align-items:center;gap:.6rem;padding:.2rem .6rem 1.4rem;color:#fff;font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+body.adm .side-logo i{font-size:1.6rem;color:#d9f4ff}
+body.adm .side-logo b{font-weight:800;color:#d9f4ff}
+body.adm .side-group{padding:1rem .8rem .4rem;color:rgba(255,255,255,.72);font-size:.8rem;font-weight:700}
+body.adm .side-nav a{display:flex;align-items:center;gap:.75rem;padding:.7rem .85rem;margin-bottom:.15rem;border-radius:.6rem;color:#fff;font-weight:600;position:relative;transition:background .15s}
+body.adm .side-nav a i{font-size:1.1rem;width:1.3rem;text-align:center;opacity:.95}
+body.adm .side-nav a:hover{background:rgba(255,255,255,.14);color:#fff}
+body.adm .side-nav a.active{background:var(--bg);color:#fff;box-shadow:inset 3px 0 0 var(--cy)}
+body.adm .side-nav a.active i{color:var(--cy)}
+body.adm .side-out{margin-top:auto;padding-top:1rem}
+body.adm .side-out button{display:flex;align-items:center;gap:.75rem;width:100%;padding:.7rem .85rem;border:1px solid rgba(255,255,255,.35);border-radius:.6rem;background:transparent;color:#fff;font-weight:700}
+body.adm .side-out button:hover{background:rgba(255,255,255,.16)}
+
+/* Topbar */
+body.adm .topbar{display:flex;align-items:center;gap:1rem;padding:1.1rem 2rem .6rem}
+body.adm .top-title{flex:1;min-width:0}
+body.adm .top-title h1{font-size:1.9rem;margin:0 0 .35rem;letter-spacing:-.03em}
+body.adm .crumb{display:inline-flex;align-items:center;gap:.45rem;padding:.2rem .75rem;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:.76rem;color:#93a7c7}
+body.adm .crumb a{color:var(--cy);font-weight:600}
+body.adm .crumb span{opacity:.5}
+body.adm .top-right{display:flex;align-items:center;gap:.9rem}
+body.adm .top-cta{padding:.5rem 1rem;font-weight:700}
+body.adm .top-user{display:flex;align-items:center;gap:.65rem;background:none;border:0;color:#fff;text-align:left;padding:.2rem .3rem;border-radius:.8rem}
+body.adm .top-user:hover{background:var(--glass)}
+body.adm .top-user .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--ink);background:linear-gradient(135deg,var(--cy),var(--g3))}
+body.adm .top-user .nm b{display:block;font-size:.88rem;line-height:1.2;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.adm .top-user .nm small{color:#93a7c7;font-size:.74rem}
+body.adm .top-burger{display:none;background:var(--glass);border:1px solid var(--line);color:#fff;border-radius:.6rem;width:42px;height:42px;font-size:1.4rem;line-height:1}
+body.adm .dropdown-menu{background:var(--bg2);border:1px solid var(--line);border-radius:.8rem;padding:.4rem;--bs-dropdown-link-color:#d6e2f5;--bs-dropdown-link-hover-bg:rgba(139,220,255,.12);--bs-dropdown-link-hover-color:var(--cy);--bs-dropdown-divider-bg:var(--line)}
+body.adm .dropdown-item{border-radius:.5rem;font-weight:600;font-size:.9rem}
+body.adm .dropdown-item:active{background:var(--cy);color:var(--ink)}
+
+/* Header halaman (deskripsi + tombol aksi) */
+body.adm .ph{margin-bottom:1.1rem;align-items:center}
+body.adm .ph p{margin:0;font-size:.95rem}
+
+/* Kartu statistik: angka besar, ikon watermark, bar aksi di bawah */
+body.adm .stat-card{position:relative;overflow:hidden;border-radius:1rem;background:var(--glass);border:1px solid var(--line);display:flex;flex-direction:column;height:100%}
+body.adm .stat-card .sc-body{position:relative;padding:1.2rem 1.3rem 1rem;flex:1}
+body.adm .stat-card .sc-ico{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);font-size:4.8rem;color:rgba(255,255,255,.07);line-height:1}
+body.adm .stat-card .sc-num{font-size:2.3rem;font-weight:800;color:var(--cy);line-height:1;letter-spacing:-.03em}
+body.adm .stat-card .sc-lbl{display:block;margin-top:.35rem;color:#93a7c7;font-size:.86rem;font-weight:600}
+body.adm .stat-card .sc-foot{display:flex;justify-content:space-between;align-items:center;padding:.7rem 1.3rem;color:#fff;font-weight:700;font-size:.92rem;background:linear-gradient(90deg,var(--g1),var(--g2))}
+body.adm .stat-card .sc-foot:hover{filter:brightness(1.12);color:#fff}
+body.adm .stat-card.alt .sc-num{color:#9aa4ff}
+body.adm .stat-card.alt .sc-foot{background:linear-gradient(90deg,#3b43b5,#6F7BF7)}
+
+/* Banner sambutan + kartu aksi */
+body.adm .welcome{position:relative;overflow:hidden;border-radius:1rem;border:1px solid var(--line);min-height:250px;padding:1.8rem;display:flex;flex-direction:column;justify-content:center;
+  background:linear-gradient(100deg,rgba(7,18,43,.96) 25%,rgba(10,38,88,.55)),url('../img/hero.webp') right center/cover}
+body.adm .welcome h2{font-size:1.7rem;max-width:460px}
+body.adm .welcome p{color:#c3d3ee;max-width:460px;margin:.5rem 0 1.2rem}
+body.adm .welcome .acts{display:flex;gap:.6rem;flex-wrap:wrap}
+body.adm .promo{height:100%;border-radius:1rem;overflow:hidden;border:1px solid var(--line);background:var(--glass);display:flex;flex-direction:column}
+body.adm .promo .pr-top{padding:1.5rem;background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff}
+body.adm .promo .pr-top b{display:block;font-size:3rem;line-height:1;letter-spacing:-.03em}
+body.adm .promo .pr-top span{font-weight:600;opacity:.9}
+body.adm .promo .pr-body{padding:1.2rem 1.5rem;display:flex;flex-direction:column;gap:.9rem;flex:1;justify-content:space-between}
+body.adm .promo .pr-body h5{font-size:1.05rem;line-height:1.4;margin:0}
+
+/* Tabel */
+body.adm .main .glass{border-radius:1rem}
+body.adm .main .table thead th{background:rgba(255,255,255,.04);border-bottom:1px solid var(--line)}
+body.adm .main .table-responsive{padding:.5rem .8rem!important}
+
+/* Responsif: sidebar menjadi drawer */
+body.adm .side-backdrop{display:none}
+@media(max-width:991px){
+  body.adm .adm-body{margin-left:0}
+  body.adm .side{transform:translateX(-100%);transition:transform .25s}
+  body.adm .side.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  body.adm .side-backdrop.show{display:block;position:fixed;inset:0;background:rgba(3,8,20,.6);z-index:1035}
+  body.adm .top-burger{display:block}
+  body.adm .topbar{padding:1rem 1.25rem .5rem}
+  body.adm .main{padding:1rem 1.25rem 2rem}
+  body.adm .top-user .nm,body.adm .top-user>.bi,body.adm .top-cta{display:none}
+}
+@media(prefers-reduced-motion:reduce){body.adm .side{transition:none}}
+
+/* ===== Kelola Pesanan ===== */
+body.adm{--s-unpaid:#F4C056;--s-proses:#4DA3FF;--s-selesai:#3DBE7A;--s-expired:#6b7a93}
+body.adm .s-unpaid{--c:var(--s-unpaid)}body.adm .s-proses{--c:var(--s-proses)}
+body.adm .s-selesai{--c:var(--s-selesai)}body.adm .s-expired{--c:var(--s-expired)}
+
+body.adm .ord-tools{display:flex;justify-content:space-between;align-items:center;gap:.8rem 1rem;flex-wrap:wrap;margin-bottom:1rem}
+body.adm .ord-tabs{display:flex;gap:.4rem;flex-wrap:wrap}
+body.adm .ord-tabs button{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .85rem;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:#c3d3ee;font-weight:600;font-size:.88rem}
+body.adm .ord-tabs button span{padding:0 .45rem;border-radius:999px;background:rgba(255,255,255,.1);font-size:.76rem;line-height:1.5}
+body.adm .ord-tabs button:hover{border-color:var(--cy);color:#fff}
+body.adm .ord-tabs button.on{background:var(--cy);border-color:var(--cy);color:var(--ink)}
+body.adm .ord-tabs button.on span{background:rgba(6,20,46,.16)}
+body.adm .ord-tabs .dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--c)}
+body.adm .ord-tools .search{min-width:260px}
+
+body.adm .ord-list{display:flex;flex-direction:column;gap:.8rem}
+body.adm .ord{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:.9rem;background:var(--glass);overflow:hidden}
+body.adm .ord[hidden],body.adm .ord-empty[hidden]{display:none}
+body.adm .ord-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 1.2rem;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+body.adm .ord-id b{display:block;font-size:1rem;letter-spacing:.01em}
+body.adm .ord-id small{color:#93a7c7;font-size:.78rem}
+body.adm .ord-pill{padding:.25rem .75rem;border-radius:999px;font-size:.78rem;font-weight:700;color:#06142e;background:var(--c)}
+body.adm .ord-pill.s-expired{color:#fff}
+
+body.adm .ord-body{display:grid;grid-template-columns:1fr 1.15fr 1.7fr .9fr;gap:1.2rem;padding:1rem 1.2rem}
+body.adm .ord-cell{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+body.adm .ord-cell .k{color:#7f94b8;font-size:.76rem;font-weight:600;margin-bottom:.15rem}
+body.adm .ord-cell>b{font-size:.95rem}
+body.adm .ord-wa{display:inline-flex;align-items:center;gap:.4rem;color:#7be3a8;font-size:.84rem;font-weight:600;width:fit-content}
+body.adm .ord-wa:hover{color:#a8f0c6}
+body.adm .ord-acc{display:flex;align-items:center;gap:.4rem;font-size:.84rem;min-width:0}
+body.adm .ord-acc code{color:#d6e2f5;background:rgba(255,255,255,.06);padding:.1rem .4rem;border-radius:.35rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.adm .ord-copy{flex:none;width:1.7rem;height:1.7rem;border-radius:.4rem;border:1px solid var(--line);background:transparent;color:#93a7c7;display:grid;place-items:center;font-size:.8rem}
+body.adm .ord-copy:hover{color:var(--cy);border-color:var(--cy)}
+body.adm .ord-copy.done{color:var(--s-selesai);border-color:var(--s-selesai)}
+body.adm .ord-items ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.3rem}
+body.adm .ord-items li{display:flex;justify-content:space-between;gap:.8rem;font-size:.88rem;padding-bottom:.3rem;border-bottom:1px dashed var(--line)}
+body.adm .ord-items li:last-child{border-bottom:0}
+body.adm .ord-items em{font-style:normal;color:var(--cy);font-weight:700;flex:none}
+body.adm .ord-items small{margin-top:.2rem;font-size:.78rem}
+body.adm .ord-total>b{font-size:1.15rem;color:var(--cy);letter-spacing:-.01em}
+
+body.adm .ord-foot{display:flex;justify-content:flex-end;align-items:center;gap:.8rem;padding:.7rem 1.2rem;border-top:1px solid var(--line)}
+body.adm .seg{display:inline-flex;padding:.2rem;gap:.2rem;border-radius:.7rem;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+body.adm .seg button{border:0;background:transparent;color:#a9bbd8;font-weight:700;font-size:.84rem;padding:.4rem .95rem;border-radius:.5rem}
+body.adm .seg button:hover{background:rgba(255,255,255,.08);color:#fff}
+body.adm .seg button.on{cursor:default;color:#06142e}
+body.adm .seg .seg-unpaid.on{background:var(--s-unpaid)}
+body.adm .seg .seg-proses.on{background:var(--s-proses);color:#fff}
+body.adm .seg .seg-selesai.on{background:var(--s-selesai);color:#fff}
+body.adm .seg button:focus-visible,body.adm .ord-tabs button:focus-visible,body.adm .ord-copy:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+
+body.adm .ord-empty{padding:2.5rem 1rem;text-align:center;color:#93a7c7}
+body.adm .ord-empty i{font-size:2rem;display:block;margin-bottom:.4rem}
+body.adm .ord-empty p{margin:0}
+
+@media(max-width:1199px){body.adm .ord-body{grid-template-columns:1fr 1fr}}
+@media(max-width:575px){
+  body.adm .ord-body{grid-template-columns:1fr;gap:.9rem}
+  body.adm .ord-foot{justify-content:space-between}
+  body.adm .ord-tools .search{min-width:0;width:100%}
+  body.adm .ord-tools .tools,body.adm .ord-tools .tools .search{max-width:none;width:100%}
+}
+
+
+/* ===== Redesign: Daftar Game (kartu bergambar) ===== */
+body.adm .gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.1rem}
+body.adm .gcard{display:flex;flex-direction:column;border-radius:1rem;overflow:hidden;background:var(--glass);border:1px solid var(--line);transition:border-color .2s}
+body.adm .gcard:hover{border-color:rgba(139,220,255,.5)}
+body.adm .gcard-cover{position:relative;aspect-ratio:16/10;overflow:hidden}
+body.adm .gcard-cover::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(0deg,rgba(7,18,43,.92),transparent);pointer-events:none}
+body.adm .gcover{position:absolute;inset:0;display:grid;place-items:center;font-size:3.2rem;color:rgba(255,255,255,.92)}
+body.adm .gcover.gimg .gbg{display:none}
+body.adm .gcover.gimg .gfg{object-fit:cover;object-position:50% 18%}
+body.adm .gcard-pill{position:absolute;left:.8rem;bottom:.7rem;z-index:2;display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .65rem;border-radius:999px;background:rgba(7,18,43,.7);backdrop-filter:blur(6px);border:1px solid var(--line);color:#fff;font-size:.76rem;font-weight:700}
+body.adm .gcard-body{padding:1rem 1.15rem .4rem;flex:1}
+body.adm .gcard-body h5{margin:0 0 .15rem;font-weight:800;color:#fff}
+body.adm .gcard-body p{margin:.55rem 0 .7rem;color:#93a7c7;font-size:.86rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.adm .gcard-price{font-size:.86rem;color:#93a7c7}
+body.adm .gcard-price b{color:var(--cy);font-size:1rem}
+body.adm .gcard-foot{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.8rem 1.15rem 1rem;border-top:1px solid var(--line);margin-top:.6rem}
+body.adm .gcard-link{color:var(--cy);font-weight:700;font-size:.86rem}
+body.adm .gcard-link:hover{color:#fff}
+body.adm .gcard-add{min-height:260px;justify-content:center;align-items:center;gap:.6rem;border:2px dashed rgba(139,220,255,.35);background:transparent;color:var(--cy);font-weight:700;padding:1rem}
+body.adm .gcard-add i{font-size:2.2rem}
+body.adm .gcard-add:hover{background:rgba(139,220,255,.08);border-color:var(--cy)}
+
+/* ===== Redesign: Layanan (kartu per game, kategori berwarna) ===== */
+body.adm .gthumb{width:26px;height:26px;flex:none;border-radius:.45rem;display:inline-grid;place-items:center;font-size:.8rem;color:#fff;position:relative;overflow:hidden}
+body.adm .gthumb.gimg .gbg{display:none}
+body.adm .gthumb.gimg .gfg{object-fit:cover;object-position:50% 20%}
+body.adm .gtab{display:inline-flex;align-items:center;gap:.5rem}
+body.adm .kpills{display:flex;flex-wrap:wrap;gap:.5rem;margin:.2rem 0 1.4rem}
+body.adm .kpills a{display:inline-flex;align-items:center;gap:.45rem;padding:.35rem .85rem;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:#c9d7ee;font-size:.84rem;font-weight:600}
+body.adm .kpills a:hover{border-color:var(--k,var(--cy));color:#fff}
+body.adm .kpills a.on{background:var(--k,var(--cy));border-color:var(--k,var(--cy));color:var(--ink)}
+body.adm .kpills a.on .kdot{background:var(--ink)}
+body.adm .kdot{width:.55rem;height:.55rem;border-radius:50%;background:var(--k,var(--cy));display:inline-block}
+body.adm .k-end-game{--k:#b79cff}body.adm .k-event{--k:#ffc861}body.adm .k-exploration{--k:#5be3b0}body.adm .k-maintenance{--k:#6db6ff}
+body.adm .sv-sec{margin-bottom:1.8rem}
+body.adm .sv-head{display:flex;align-items:center;gap:.65rem;margin-bottom:.8rem}
+body.adm .sv-head .gthumb{width:34px;height:34px;font-size:1rem;border-radius:.6rem}
+body.adm .sv-head h5{margin:0;font-weight:800;color:#fff}
+body.adm .sv-head span{color:#93a7c7;font-size:.82rem}
+body.adm .sv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+body.adm .sv-card{display:flex;flex-direction:column;gap:.7rem;padding:1rem 1.1rem;border-radius:.9rem;background:var(--glass);border:1px solid var(--line);border-left:4px solid var(--k,var(--cy))}
+body.adm .sv-card:hover{background:rgba(255,255,255,.08)}
+body.adm .sv-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.78rem;font-weight:700}
+body.adm .sv-kat{display:inline-flex;align-items:center;gap:.4rem;color:var(--k,var(--cy))}
+body.adm .sv-est{color:#93a7c7;font-weight:600}
+body.adm .sv-card h6{margin:0;color:#fff;font-weight:700;line-height:1.4;flex:1}
+body.adm .sv-bottom{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding-top:.7rem;border-top:1px solid var(--line)}
+body.adm .sv-bottom b{color:var(--cy);font-size:1.08rem}
+@media(max-width:575px){body.adm .gm-grid,body.adm .sv-grid{grid-template-columns:1fr}}

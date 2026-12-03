@@ -1,7 +1,4 @@
-/* Modal tambah/edit untuk halaman admin (Games & Layanan).
-   - Tombol "Tambah": form dikosongkan, action ke route store (POST).
-   - Tombol "Edit": field diisi dari atribut data-*, action ke route update, _method=PUT.
-   - Jika validasi server gagal, modal dibuka lagi dengan nilai old() dari Laravel. */
+
 (function () {
   document.querySelectorAll('.crud-modal').forEach(function (m) {
     var form = m.querySelector('form');

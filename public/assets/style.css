@@ -127,7 +127,7 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .gimg{position:relative;padding:0;overflow:hidden}
 .gimg img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gimg .gbg{object-fit:cover;filter:blur(14px) brightness(.65);transform:scale(1.3)}
-.gimg .gfg{object-fit:contain}
+.gimg .gfg{object-fit:cover}
 /* keranjang */
 .nom{position:relative;width:100%;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
 .nom .qb{display:none;position:absolute;top:.6rem;right:.6rem;background:var(--cy);color:#06122b;font-weight:800;font-size:.75rem;border-radius:999px;padding:.1rem .55rem}
@@ -258,3 +258,5 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .form-control.is-invalid,.form-select.is-invalid{border-color:#e5546b}
 .side button.slink{display:block;width:100%;text-align:left;background:none;border:0;padding:.65rem 1rem;border-radius:.6rem;color:#c5d4ee;font-weight:600}
 .side button.slink:hover{background:rgba(139,220,255,.12);color:var(--cy)}
+
+

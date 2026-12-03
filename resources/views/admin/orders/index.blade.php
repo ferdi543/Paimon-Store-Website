@@ -3,21 +3,108 @@
 @section('title', 'Kelola Pesanan')
 
 @section('content')
-<div class="ph"><div><h2>Kelola Pesanan</h2><p>Pantau dan ubah status pesanan pelanggan.</p></div></div>
-<form method="GET" action="{{ route('admin.orders.index') }}" class="tools"><div class="search"><i class="bi bi-search"></i><input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari ID, customer, atau game" aria-label="Cari"></div></form>
+@php
+    $labels = ['unpaid' => 'Pending', 'proses' => 'Proses', 'selesai' => 'Selesai', 'expired' => 'Kedaluwarsa'];
+    $count = fn (string $s) => $orders->filter(fn ($o) => $o->effective_status === $s)->count();
+@endphp
 
-<div class="glass p-3 table-responsive"><table class="table align-middle mb-0">
-<thead><tr><th>ID</th><th>Customer</th><th>Game</th><th>Akun</th><th>Layanan</th><th>Status</th></tr></thead><tbody>
+<div class="ph"><div><p>Pantau pesanan masuk dan ubah statusnya sesuai progres pengerjaan.</p></div></div>
+
+<div class="ord-tools">
+<div class="ord-tabs" role="tablist" aria-label="Filter status">
+<button type="button" class="on" data-filter="all" role="tab" aria-selected="true">Semua <span>{{ $orders->count() }}</span></button>
+@foreach($labels as $key => $label)
+<button type="button" data-filter="{{ $key }}" role="tab" aria-selected="false"><i class="dot s-{{ $key }}"></i>{{ $label }} <span>{{ $count($key) }}</span></button>
+@endforeach
+</div>
+<form method="GET" action="{{ route('admin.orders.index') }}" class="tools mb-0"><div class="search"><i class="bi bi-search"></i><input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari ID, customer, atau game" aria-label="Cari"></div></form>
+</div>
+
+<div class="ord-list" id="ordList">
 @forelse($orders as $o)
-<tr><td>{{ $o->invoice }}</td><td>{{ $o->user->name }}</td><td>{{ $o->game->nama_game }}</td><td>{{ $o->account_email }}</td>
-<td>@foreach($o->items as $i){{ $i->nama_layanan }} &times;{{ $i->qty }}@if(!$loop->last)<br>@endif @endforeach</td>
-<td><form action="{{ route('admin.orders.update', $o->id) }}" method="POST">@csrf @method('PATCH')
-<select name="status" class="form-select form-select-sm" aria-label="Status pesanan" onchange="this.form.submit()">
-@foreach(['unpaid' => 'Pending', 'proses' => 'Proses', 'selesai' => 'Selesai'] as $val => $label)<option value="{{ $val }}" @selected($o->status === $val)>{{ $label }}</option>@endforeach
-</select></form>
-@if($o->effective_status === 'expired')<span class="badge bg-secondary mt-1">Kedaluwarsa</span>@endif</td></tr>
+@php
+    $eff = $o->effective_status;
+    $wa = preg_replace('/^0/', '62', $o->whatsapp);
+@endphp
+<article class="ord s-{{ $eff }}" data-status="{{ $eff }}">
+<header class="ord-head">
+<div class="ord-id"><b>{{ $o->invoice }}</b><small>{{ $o->created_at->format('d M Y, H:i') }}</small></div>
+<span class="ord-pill s-{{ $eff }}">{{ $labels[$eff] }}</span>
+</header>
+
+<div class="ord-body">
+<div class="ord-cell">
+<span class="k">Customer</span>
+<b>{{ $o->user->name }}</b>
+@if($o->whatsapp)<a class="ord-wa" href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>{{ $o->whatsapp }}</a>@endif
+</div>
+
+<div class="ord-cell">
+<span class="k">Game dan akun</span>
+<b>{{ $o->game->nama_game }}</b>
+<span class="ord-acc"><span class="muted">{{ $o->server }}</span></span>
+<span class="ord-acc"><code>{{ $o->account_email }}</code><button type="button" class="ord-copy" data-copy="{{ $o->account_email }}" aria-label="Salin akun {{ $o->account_email }}"><i class="bi bi-clipboard"></i></button></span>
+</div>
+
+<div class="ord-cell ord-items">
+<span class="k">Layanan</span>
+<ul>
+@foreach($o->items as $i)
+<li><span>{{ $i->nama_layanan }}</span><em>&times;{{ $i->qty }}</em></li>
+@endforeach
+</ul>
+@if($o->total_estimasi_jam)<small class="muted">Estimasi {{ $o->total_estimasi_jam }} jam</small>@endif
+</div>
+
+<div class="ord-cell ord-total">
+<span class="k">Total bayar</span>
+<b>Rp {{ number_format($o->total, 0, ',', '.') }}</b>
+<small class="muted">{{ $o->metode_bayar }}</small>
+</div>
+</div>
+
+<footer class="ord-foot">
+<span class="muted small">Ubah status</span>
+<form action="{{ route('admin.orders.update', $o->id) }}" method="POST" class="seg">
+@csrf @method('PATCH')
+@foreach(['unpaid' => 'Pending', 'proses' => 'Proses', 'selesai' => 'Selesai'] as $val => $label)
+<button type="submit" name="status" value="{{ $val }}" class="seg-{{ $val }} {{ $o->status === $val ? 'on' : '' }}" @if($o->status === $val) aria-current="true" @endif @if($val === 'selesai' && $o->status !== 'selesai') onclick="return confirm('Tandai pesanan {{ $o->invoice }} sebagai selesai?')" @endif>{{ $label }}</button>
+@endforeach
+</form>
+</footer>
+</article>
 @empty
-<tr><td colspan="6" class="text-center muted py-4">Tidak ada pesanan yang cocok.</td></tr>
+<div class="ord-empty glass"><i class="bi bi-inbox"></i><p>{{ request('q') ? 'Tidak ada pesanan yang cocok dengan pencarian.' : 'Belum ada pesanan masuk.' }}</p></div>
 @endforelse
-</tbody></table></div>
+<div class="ord-empty glass" id="ordNone" hidden><i class="bi bi-funnel"></i><p>Tidak ada pesanan dengan status ini.</p></div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+  var cards = document.querySelectorAll('#ordList .ord'), none = document.getElementById('ordNone');
+  document.querySelectorAll('.ord-tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.dataset.filter, shown = 0;
+      document.querySelectorAll('.ord-tabs button').forEach(function (x) {
+        var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on);
+      });
+      cards.forEach(function (c) {
+        var ok = f === 'all' || c.dataset.status === f; c.hidden = !ok; if (ok) shown++;
+      });
+      if (cards.length) none.hidden = shown > 0;
+    });
+  });
+  document.querySelectorAll('.ord-copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(b.dataset.copy).then(function () {
+        var i = b.querySelector('i'); i.className = 'bi bi-check2'; b.classList.add('done');
+        setTimeout(function () { i.className = 'bi bi-clipboard'; b.classList.remove('done'); }, 1400);
+      });
+    });
+  });
+})();
+</script>
+@endpush

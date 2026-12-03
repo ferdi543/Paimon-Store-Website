@@ -19,7 +19,7 @@ class GameController extends Controller
     {
         $search = trim((string) $request->query('q', ''));
 
-        $games = Game::when($search !== '', function ($query) use ($search) {
+        $games = Game::withCount('services')->withMin('services', 'harga')->when($search !== '', function ($query) use ($search) {
             $query->where(function ($sub) use ($search) {
                 $sub->where('nama_game', 'like', "%{$search}%")
                     ->orWhere('developer', 'like', "%{$search}%");
