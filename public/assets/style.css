@@ -30,7 +30,7 @@ section{padding:4rem 0}.sec-title{text-align:center;margin-bottom:2.5rem}.sec-ti
 .a1{background:linear-gradient(135deg,#1a3f8f,#3b8fd8)}.a2{background:linear-gradient(135deg,#2a2f7a,#6b5bd6)}.a3{background:linear-gradient(135deg,#0f5a73,#2fb8c9)}
 .nav-pills .nav-link{border-radius:.6rem;background:var(--glass);margin:0 .25rem .5rem;border:1px solid var(--line)!important;color:#d6e2f5!important}.nav-pills .nav-link.active{background:var(--cy);color:#06142e!important}
 .table{--bs-table-bg:transparent;--bs-table-color:#d6e2f5;--bs-table-border-color:var(--line)}.table th{color:#fff}
-.b-pending{background:#F4C056;color:#222}.b-proses{background:#4DA3FF;color:#fff}.b-selesai{background:#3DBE7A;color:#fff}
+.b-pending{background:#F4C056;color:#222}.b-dibayar{background:#2DD4BF;color:#04201c}.b-proses{background:#4DA3FF;color:#fff}.b-selesai{background:#3DBE7A;color:#fff}
 .auth{min-height:100vh;display:grid;place-items:center;padding:1.5rem}
 .side{width:240px;min-height:100vh;background:#050d20;border-right:1px solid var(--line);position:fixed;padding:1.5rem 1rem}
 .side a{display:block;padding:.65rem 1rem;border-radius:.6rem;color:#c5d4ee;margin-bottom:.25rem;font-weight:600}.side a.active,.side a:hover{background:rgba(139,220,255,.12);color:var(--cy)}
@@ -147,7 +147,7 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .pg-banner{padding:7.5rem 0 3rem;border-bottom:1px solid var(--line)}
 .pg-banner h1{font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:.4rem}.pg-banner p{font-weight:600}
 .pg-banner.unpaid{background:linear-gradient(135deg,#e8b04a,#f6d37a);color:#3a2a00}.pg-banner.unpaid h1{color:#2b1f00}
-.pg-banner.proses{background:linear-gradient(135deg,#1a5fb4,#4DA3FF);color:#eaf4ff}
+.pg-banner.paid{background:linear-gradient(135deg,#0f766e,#2DD4BF);color:#ecfffb}.pg-banner.dikerjakan,.pg-banner.proses{background:linear-gradient(135deg,#1a5fb4,#4DA3FF);color:#eaf4ff}
 .pg-banner.selesai{background:linear-gradient(135deg,#17803f,#3DBE7A);color:#eafff3}
 .pg-banner.expired{background:linear-gradient(135deg,#5b2330,#b4384f);color:#ffe9ed}
 .pg-wrap{max-width:1040px;padding:2.5rem 12px 4rem}
@@ -308,3 +308,24 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .rg-cur{color:#fff;font-weight:700}
 
 .rg.rg-noimg{padding:.5rem 1rem}
+.pg-timer.run{background:rgba(77,163,255,.12);border-color:rgba(77,163,255,.5);color:#bfe0ff}
+
+/* ===== Halaman Proses Pesanan (/status-pengerjaan) ===== */
+.st-wrap{padding:7rem 12px 4rem;max-width:980px}
+.st-card{padding:1.3rem 1.4rem}
+.st-search{display:flex;gap:.7rem;flex-wrap:wrap}.st-search .field{flex:1;min-width:220px}
+.st-result{border:1px solid var(--line);border-radius:.8rem;padding:1rem 1.1rem;background:rgba(255,255,255,.03)}
+.st-services{list-style:none;margin:.8rem 0;padding:0}
+.st-services li{display:flex;justify-content:space-between;gap:1rem;padding:.3rem 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.st-services li:last-child{border-bottom:0}.st-services em{font-style:normal;color:var(--cy);font-weight:700}
+.st-clock{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .9rem;border-radius:.6rem;background:rgba(77,163,255,.12);border:1px solid rgba(77,163,255,.5);color:#bfe0ff}
+.st-clock b{color:#fff}
+.st-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.st-chips .glass{padding:1rem 1.2rem}.st-chips b{display:block;font-size:1.6rem;color:var(--cy);line-height:1.1}.st-chips span{color:#93a7c7;font-size:.85rem}
+.st-inv{color:#d6e2f5;background:rgba(255,255,255,.06);padding:.15rem .45rem;border-radius:.35rem}
+.st-run{color:#8ec5ff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-live{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .7rem;border-radius:999px;background:rgba(61,190,122,.14);border:1px solid rgba(61,190,122,.4);color:#7be3a8;font-size:.78rem;font-weight:700}
+.st-live i{width:.45rem;height:.45rem;border-radius:50%;background:#3DBE7A;box-shadow:0 0 0 0 rgba(61,190,122,.6);animation:stPulse 1.8s infinite}
+@keyframes stPulse{70%{box-shadow:0 0 0 .45rem rgba(61,190,122,0)}100%{box-shadow:0 0 0 0 rgba(61,190,122,0)}}
+@media(max-width:575px){.st-chips{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.st-live i{animation:none}}

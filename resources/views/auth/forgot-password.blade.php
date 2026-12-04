@@ -1,25 +1,23 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
+@extends('layouts.auth')
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+@section('title', 'Lupa Password')
 
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
+@section('content')
+<div class="auth-card">
+<h1>Lupa Password</h1>
+<p class="sub">Masukkan email akunmu, kami kirim link untuk membuat password baru.</p>
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+@if(session('status'))
+<div class="alert alert-success">{{ session('status') }}</div>
+@endif
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+<form action="{{ route('password.email') }}" method="POST">
+@csrf
+<div class="mb-4"><div class="field"><i class="bi bi-envelope lead"></i><input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror" placeholder="Email" aria-label="Email" autocomplete="email" required autofocus></div>
+@error('email')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+<button type="submit" class="btn btn-cta btn-main"><i class="bi bi-send me-2"></i>Kirim Link Reset</button>
+</form>
+<div class="auth-or"><span>Ingat password?</span></div>
+<a href="{{ route('login') }}" class="btn btn-gold btn-alt">Kembali ke Login</a>
+</div>
+@endsection

@@ -87,8 +87,8 @@ body.adm .side-backdrop{display:none}
 @media(prefers-reduced-motion:reduce){body.adm .side{transition:none}}
 
 /* ===== Kelola Pesanan ===== */
-body.adm{--s-unpaid:#F4C056;--s-proses:#4DA3FF;--s-selesai:#3DBE7A;--s-expired:#6b7a93}
-body.adm .s-unpaid{--c:var(--s-unpaid)}body.adm .s-proses{--c:var(--s-proses)}
+body.adm{--s-unpaid:#F4C056;--s-paid:#2DD4BF;--s-dikerjakan:#4DA3FF;--s-selesai:#3DBE7A;--s-expired:#6b7a93}
+body.adm .s-unpaid{--c:var(--s-unpaid)}body.adm .s-paid,body.adm .s-antrian{--c:var(--s-paid)}body.adm .s-dikerjakan{--c:var(--s-dikerjakan)}
 body.adm .s-selesai{--c:var(--s-selesai)}body.adm .s-expired{--c:var(--s-expired)}
 
 body.adm .ord-tools{display:flex;justify-content:space-between;align-items:center;gap:.8rem 1rem;flex-wrap:wrap;margin-bottom:1rem}
@@ -134,7 +134,9 @@ body.adm .seg button{border:0;background:transparent;color:#a9bbd8;font-weight:7
 body.adm .seg button:hover{background:rgba(255,255,255,.08);color:#fff}
 body.adm .seg button.on{cursor:default;color:#06142e}
 body.adm .seg .seg-unpaid.on{background:var(--s-unpaid)}
-body.adm .seg .seg-proses.on{background:var(--s-proses);color:#fff}
+body.adm .seg .seg-paid.on{background:var(--s-paid)}
+body.adm .seg .seg-dikerjakan.on{background:var(--s-dikerjakan);color:#fff}
+body.adm .ord-run{margin-top:.2rem;font-size:.78rem;color:#8ec5ff;font-weight:600}
 body.adm .seg .seg-selesai.on{background:var(--s-selesai);color:#fff}
 body.adm .seg button:focus-visible,body.adm .ord-tabs button:focus-visible,body.adm .ord-copy:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 

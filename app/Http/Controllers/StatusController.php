@@ -21,7 +21,14 @@ class StatusController extends Controller
             return response()->json($snapshot);
         }
 
-        return view('status.index', $snapshot);
+        // Pencarian invoice ("Cek Pesanan"): ?invoice=PS-20261204-XXXXX
+        $invoice = trim((string) $request->query('invoice', ''));
+        $lookup = $invoice !== '' ? $progress->lookupByInvoice($invoice) : null;
+
+        return view('status.index', $snapshot + [
+            'searched' => $invoice,
+            'lookup' => $lookup,
+        ]);
     }
 
     /**

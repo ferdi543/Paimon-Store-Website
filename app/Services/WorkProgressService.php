@@ -144,6 +144,7 @@ class WorkProgressService
         $queue = $queuedOrders->map(fn (Order $order, int $index) => [
             'position' => $index + 1,
             'invoice' => $order->invoice,
+            'invoice_masked' => $order->masked_invoice,
             'masked_account' => $order->masked_account,
             'server' => $order->server,
             'game' => [
@@ -199,6 +200,7 @@ class WorkProgressService
     {
         return [
             'invoice' => $order->invoice,
+            'invoice_masked' => $order->masked_invoice,
             'worker' => [
                 'id' => $order->booster?->id,
                 'nama' => $order->booster?->nama ?? 'Menunggu Penjoki',
@@ -230,6 +232,42 @@ class WorkProgressService
             'total_estimasi_jam' => $order->total_estimasi_jam,
             'estimated_finish_at' => $order->estimated_finish_at?->toIso8601String(),
             'estimated_finish_timestamp' => $order->estimated_finish_at?->timestamp,
+            'remaining_hours' => $order->remaining_hours,
+        ];
+    }
+
+    /**
+     * Cari satu pesanan lewat nomor invoice untuk halaman "Cek Pesanan".
+     * Hanya mengembalikan info aman (tanpa email/password akun maupun nomor WhatsApp).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function lookupByInvoice(string $invoice): ?array
+    {
+        $order = Order::with(['game', 'items'])
+            ->where('invoice', strtoupper(trim($invoice)))
+            ->first();
+
+        if (! $order) {
+            return null;
+        }
+
+        $working = $order->status === 'dikerjakan' && $order->started_at;
+
+        return [
+            'invoice' => $order->invoice,
+            'status' => $order->effective_status,
+            'status_label' => $order->status_label,
+            'status_badge' => $order->status_badge,
+            'game' => $order->game->nama_game,
+            'services' => $order->items->map(fn ($item) => [
+                'nama_layanan' => $item->nama_layanan,
+                'qty' => $item->qty,
+            ])->values()->all(),
+            'total_estimasi_jam' => $order->total_estimasi_jam,
+            'started_at_formatted' => $working ? $order->started_at->format('d M Y, H:i') : null,
+            'started_at_timestamp' => $working ? $order->started_at->timestamp : null,
+            'elapsed_label' => $order->elapsed_label,
             'remaining_hours' => $order->remaining_hours,
         ];
     }

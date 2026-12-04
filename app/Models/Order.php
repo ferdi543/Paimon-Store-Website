@@ -11,6 +11,29 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Order extends Model
 {
+    /**
+     * Label status yang tampil ke admin & customer (satu sumber supaya semua halaman konsisten).
+     * 'paid' ditampilkan sebagai "Dibayar"; 'expired' adalah status turunan dari unpaid yang lewat batas bayar.
+     */
+    public const STATUS_LABELS = [
+        'unpaid' => 'Pending',
+        'paid' => 'Dibayar',
+        'antrian' => 'Antrian',
+        'dikerjakan' => 'Dikerjakan',
+        'selesai' => 'Selesai',
+        'expired' => 'Kedaluwarsa',
+    ];
+
+    /** Kelas badge CSS (public/assets/style.css) untuk tiap status. */
+    public const STATUS_BADGES = [
+        'unpaid' => 'b-pending',
+        'paid' => 'b-dibayar',
+        'antrian' => 'b-dibayar',
+        'dikerjakan' => 'b-proses',
+        'selesai' => 'b-selesai',
+        'expired' => 'bg-secondary',
+    ];
+
     protected $fillable = [
         'invoice',
         'user_id',
@@ -87,6 +110,34 @@ class Order extends Model
         }
 
         return $this->status;
+    }
+
+    /**
+     * Label status efektif, mis. "Dibayar" atau "Dikerjakan".
+     */
+    public function getStatusLabelAttribute(): string
+    {
+        return self::STATUS_LABELS[$this->effective_status] ?? ucfirst($this->effective_status);
+    }
+
+    /**
+     * Kelas badge CSS untuk status efektif.
+     */
+    public function getStatusBadgeAttribute(): string
+    {
+        return self::STATUS_BADGES[$this->effective_status] ?? 'bg-secondary';
+    }
+
+    /**
+     * Invoice yang disamarkan untuk tampilan publik, mis. "PS-****EF5".
+     */
+    public function getMaskedInvoiceAttribute(): string
+    {
+        $invoice = (string) $this->invoice;
+
+        return mb_strlen($invoice) <= 6
+            ? str_repeat('*', mb_strlen($invoice))
+            : mb_substr($invoice, 0, 3).'****'.mb_substr($invoice, -3);
     }
 
     /**

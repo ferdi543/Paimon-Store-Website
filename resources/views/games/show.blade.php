@@ -20,6 +20,8 @@
     $packer  = app(\App\Services\RegionPackager::class);
     // foto pertama yang ada dari layanan yang diberikan (mis. versi 100% atau 1%), kalau tidak ada pakai gambar game
     $showLogo = ! in_array($game->theme, config('paimon.tanpa_logo_paket', []), true);
+    // kategori yang kartunya tampil tanpa logo/foto
+    $kategoriTanpaLogo = ['Other Services', 'Quest'];
     $imgOf   = fn (...$svcs) => collect($svcs)->first(fn ($x) => $x && $x->gambar_url)?->gambar_url ?? ($showLogo ? $game->gambar_url : null);
     $packs   = [];
     $svcMap  = []; // dipakai JS: id => info layanan
@@ -76,18 +78,18 @@
 @endforeach
 </div>
 @foreach($groups as $kategori => $list)
-@php $gi = $loop->index; $regions = $packs[$kategori]; @endphp
+@php $gi = $loop->index; $regions = $packs[$kategori]; $tanpaLogo = in_array($kategori, $kategoriTanpaLogo, true); @endphp
 <div class="ppane {{ $loop->first ? 'show' : '' }}" id="pk-{{ $gi }}">
 @if($regions)
 <div class="rg-lbl">Pilih daerah</div>
 <div class="rgs">
 @foreach($regions as $ri => $r)
-@php $rn = $r['full']?->nama_layanan ?? $r['pct']->baseName(); $ru = $imgOf($r['full'], $r['pct']); @endphp
+@php $rn = $r['full']?->nama_layanan ?? $r['pct']->baseName(); $ru = $tanpaLogo ? null : $imgOf($r['full'], $r['pct']); @endphp
 <button type="button" class="rg {{ $loop->first ? 'active' : '' }} {{ $ru ? '' : 'rg-noimg' }}" data-rg="rg-{{ $gi }}-{{ $ri }}">@if($ru)<img class="rg-i" src="{{ $ru }}" alt="">@endif<span>{{ $rn }}</span><em class="rgb"></em></button>
 @endforeach
 </div>
 @foreach($regions as $ri => $r)
-@php $rn = $r['full']?->nama_layanan ?? $r['pct']->baseName(); $ru = $imgOf($r['full'], $r['pct']); @endphp
+@php $rn = $r['full']?->nama_layanan ?? $r['pct']->baseName(); $ru = $tanpaLogo ? null : $imgOf($r['full'], $r['pct']); @endphp
 <div class="rg-panel {{ $loop->first ? 'show' : '' }}" id="rg-{{ $gi }}-{{ $ri }}" data-full="{{ $r['full']?->id }}" data-pct="{{ $r['pct']?->id }}">
 <div class="rg-head">@if($ru)<img class="rg-img" src="{{ $ru }}" alt="">@endif
 <div><h4>{{ $rn }}</h4><div class="rg-sub">@if($r['pct'])Rp {{ $money($r['pct']->harga) }} / 1%@endif @if($r['pct'] && $r['full']) &nbsp;&bull;&nbsp; @endif @if($r['full'])100% (Full) Rp {{ $money($r['full']->harga) }}@endif</div></div></div>
@@ -106,9 +108,9 @@
 @else
 <div class="row g-3">
 @foreach($list as $s)
-@php $su = $imgOf($s); @endphp
+@php $su = $tanpaLogo ? null : $imgOf($s); @endphp
 <div class="col-12 col-md-6 col-xl-4"><button type="button" class="nom pkg" data-id="{{ $s->id }}" data-name="{{ $s->nama_layanan }}" data-price="{{ $s->harga }}"><div class="in">
-<div class="pk-top">@if($su)<img class="pk-ic" src="{{ $su }}" alt="">@elseif($showLogo)<span class="pk-ic pk-ic-i"><i class="bi {{ $game->icon ?: 'bi-controller' }}"></i></span>@endif<b>{{ $s->nama_layanan }}</b></div>
+<div class="pk-top">@if($su)<img class="pk-ic" src="{{ $su }}" alt="">@elseif($showLogo && ! $tanpaLogo)<span class="pk-ic pk-ic-i"><i class="bi {{ $game->icon ?: 'bi-controller' }}"></i></span>@endif<b>{{ $s->nama_layanan }}</b></div>
 <div class="pk-bot"><span class="pk-cart"><i class="bi bi-cart-plus"></i></span><svg class="pk-const" viewBox="0 0 160 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="2,16 32,6 62,20 92,12 122,22 156,8" fill="none" stroke="currentColor" stroke-width=".8" opacity=".35"/><circle cx="32" cy="6" r="1.6" fill="currentColor"/><circle cx="92" cy="12" r="1.6" fill="currentColor"/><circle cx="156" cy="8" r="2" fill="currentColor"/></svg><span class="pk-price">Rp {{ $money($s->harga) }}</span></div>
 </div><span class="qb"></span></button></div>
 @endforeach

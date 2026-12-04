@@ -25,12 +25,9 @@
 <div class="glass p-3 table-responsive"><div class="d-flex justify-content-between align-items-center mb-2 px-2"><h5 class="mb-0">Pesanan Terbaru</h5><a href="{{ route('admin.orders.index') }}" class="gold small fw-semibold">Lihat semua</a></div>
 <table class="table align-middle mb-0"><thead><tr><th>ID</th><th>Customer</th><th>Layanan</th><th>Status</th></tr></thead><tbody>
 @forelse($latestOrders as $o)
-@php
-    $badge = ['expired' => ['Kedaluwarsa', 'bg-secondary'], 'proses' => ['Proses', 'b-proses'], 'selesai' => ['Selesai', 'b-selesai'], 'unpaid' => ['Pending', 'b-pending']][$o->effective_status];
-@endphp
 <tr><td>{{ $o->invoice }}</td><td>{{ $o->user->name }}</td>
 <td>{{ $o->items->first()->nama_layanan ?? '-' }}@if($o->items->count() > 1) <span class="muted">+{{ $o->items->count() - 1 }}</span>@endif</td>
-<td><span class="badge {{ $badge[1] }}">{{ $badge[0] }}</span></td></tr>
+<td><span class="badge {{ $o->status_badge }}">{{ $o->status_label }}</span></td></tr>
 @empty
 <tr><td colspan="4" class="text-center muted py-4">Belum ada pesanan.</td></tr>
 @endforelse

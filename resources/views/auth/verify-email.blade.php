@@ -1,31 +1,24 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
-    </div>
+@extends('layouts.auth')
 
-    @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
-        </div>
-    @endif
+@section('title', 'Verifikasi Email')
 
-    <div class="mt-4 flex items-center justify-between">
-        <form method="POST" action="{{ route('verification.send') }}">
-            @csrf
+@section('content')
+<div class="auth-card">
+<h1>Verifikasi Email</h1>
+<p class="sub">Terima kasih sudah mendaftar! Klik link verifikasi yang kami kirim ke emailmu. Belum menerima? Kami bisa kirim ulang.</p>
 
-            <div>
-                <x-primary-button>
-                    {{ __('Resend Verification Email') }}
-                </x-primary-button>
-            </div>
-        </form>
+@if(session('status') == 'verification-link-sent')
+<div class="alert alert-success">Link verifikasi baru sudah dikirim ke email yang kamu daftarkan.</div>
+@endif
 
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
+<form action="{{ route('verification.send') }}" method="POST" class="mb-3">
+@csrf
+<button type="submit" class="btn btn-cta btn-main"><i class="bi bi-envelope-arrow-up me-2"></i>Kirim Ulang Email Verifikasi</button>
+</form>
 
-            <button type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                {{ __('Log Out') }}
-            </button>
-        </form>
-    </div>
-</x-guest-layout>
+<form action="{{ route('logout') }}" method="POST">
+@csrf
+<button type="submit" class="btn btn-gold btn-alt"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+</form>
+</div>
+@endsection

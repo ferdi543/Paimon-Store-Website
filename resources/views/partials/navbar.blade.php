@@ -4,6 +4,7 @@
 <div class="collapse navbar-collapse" id="nv"><ul class="navbar-nav mx-auto">
 <li class="nav-item"><a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" data-spy="home" href="{{ route('home') }}">Beranda</a></li>
 <li class="nav-item"><a class="nav-link {{ request()->routeIs('games.show') ? 'active' : '' }}" data-spy="games" href="{{ route('home') }}#games">Layanan</a></li>
+<li class="nav-item"><a class="nav-link {{ request()->routeIs('status.*') ? 'active' : '' }}" href="{{ route('status.index') }}">Proses Pesanan</a></li>
 @auth
 <li class="nav-item"><a class="nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}" href="{{ route('orders.index') }}">History</a></li>
 @endauth
@@ -15,7 +16,6 @@
 @if(auth()->user()->isAdmin())
 <a href="{{ route('admin.dashboard') }}" class="nav-link me-2"><i class="bi bi-speedometer2 me-1"></i>Admin</a>
 @endif
-<span class="muted small me-3">{{ auth()->user()->name }}</span>
 <form method="POST" action="{{ route('logout') }}" class="d-inline">@csrf
 <button type="submit" class="btn btn-gold btn-sm">Logout</button></form>
 @endauth

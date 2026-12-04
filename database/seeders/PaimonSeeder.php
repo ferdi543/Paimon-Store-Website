@@ -176,6 +176,13 @@ class PaimonSeeder extends Seeder
             $gameId = DB::table('games')->pluck('id', 'nama_game');
             $validCategories = DB::table('categories')->pluck('nama')->flip();
 
+            // Peta foto layanan: "Game|Kategori|Nama layanan" => path di public/.
+            // Bagian antara penanda di bawah DITULIS OTOMATIS oleh: php artisan services:export-images
+            $images = [
+                // <service-images>
+                // </service-images>
+            ];
+
             foreach ($services as [$game, $kategori, $nama, $harga, $hari, $jam]) {
                 if (! isset($gameId[$game]) || ! isset($validCategories[$kategori])) {
                     continue;
@@ -185,6 +192,7 @@ class PaimonSeeder extends Seeder
                     'game_id' => $gameId[$game],
                     'kategori' => $kategori,
                     'nama_layanan' => $nama,
+                    'gambar' => $images[$game.'|'.$kategori.'|'.$nama] ?? null,
                     'harga' => $harga,
                     'estimasi_hari' => $hari,
                     'estimasi_jam' => $jam,

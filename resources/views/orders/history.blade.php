@@ -10,8 +10,7 @@
 <div class="glass p-3 table-responsive"><table class="table align-middle mb-0"><thead><tr><th>ID</th><th>Game</th><th>Layanan</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
 @foreach($orders as $o)
 @php
-    $st = $o->effective_status; // unpaid | proses | selesai | expired
-    $badge = ['expired' => ['Kedaluwarsa', 'bg-secondary'], 'proses' => ['Proses', 'b-proses'], 'selesai' => ['Selesai', 'b-selesai'], 'unpaid' => ['Pending', 'b-pending']][$st];
+    $st = $o->effective_status; // unpaid | paid | antrian | dikerjakan | selesai | expired
     $first = $o->items->first();
 @endphp
 <tr>
@@ -19,12 +18,11 @@
 <td>{{ $o->game->nama_game }}</td>
 <td>{{ $first->nama_layanan ?? '-' }}@if($o->items->count() > 1) <span class="muted">+{{ $o->items->count() - 1 }} layanan lain</span>@endif</td>
 <td>Rp {{ number_format($o->total, 0, ',', '.') }}</td>
-<td><span class="badge {{ $badge[1] }}">{{ $badge[0] }}</span></td>
+<td><span class="badge {{ $o->status_badge }}">{{ $o->status_label }}</span></td>
 <td class="text-end">
-@if($st === 'selesai')
-<a href="{{ route('orders.receipt', $o->invoice) }}" class="btn btn-gold btn-sm">Lihat E-Receipt</a>
-@else
 <a href="{{ route('orders.show', $o->invoice) }}" class="btn btn-cta btn-sm">{{ $st === 'unpaid' ? 'Bayar' : 'Lihat Status' }}</a>
+@if($o->has_receipt)
+<a href="{{ route('orders.receipt', $o->invoice) }}" class="btn btn-gold btn-sm ms-1">Lihat E-Receipt</a>
 @endif
 </td></tr>
 @endforeach

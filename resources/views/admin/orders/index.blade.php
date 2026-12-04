@@ -4,8 +4,10 @@
 
 @section('content')
 @php
-    $labels = ['unpaid' => 'Pending', 'proses' => 'Proses', 'selesai' => 'Selesai', 'expired' => 'Kedaluwarsa'];
-    $count = fn (string $s) => $orders->filter(fn ($o) => $o->effective_status === $s)->count();
+    // Tab filter. Status 'antrian' (data lama) digabung ke tab "Dibayar".
+    $labels = ['unpaid' => 'Pending', 'paid' => 'Dibayar', 'dikerjakan' => 'Dikerjakan', 'selesai' => 'Selesai', 'expired' => 'Kedaluwarsa'];
+    $tab = fn ($o) => $o->effective_status === 'antrian' ? 'paid' : $o->effective_status;
+    $count = fn (string $s) => $orders->filter(fn ($o) => $tab($o) === $s)->count();
 @endphp
 
 <div class="ph"><div><p>Pantau pesanan masuk dan ubah statusnya sesuai progres pengerjaan.</p></div></div>
@@ -26,10 +28,10 @@
     $eff = $o->effective_status;
     $wa = preg_replace('/^0/', '62', $o->whatsapp);
 @endphp
-<article class="ord s-{{ $eff }}" data-status="{{ $eff }}">
+<article class="ord s-{{ $eff }}" data-status="{{ $tab($o) }}">
 <header class="ord-head">
 <div class="ord-id"><b>{{ $o->invoice }}</b><small>{{ $o->created_at->format('d M Y, H:i') }}</small></div>
-<span class="ord-pill s-{{ $eff }}">{{ $labels[$eff] }}</span>
+<span class="ord-pill s-{{ $eff }}">{{ $o->status_label }}</span>
 </header>
 
 <div class="ord-body">
@@ -54,6 +56,7 @@
 @endforeach
 </ul>
 @if($o->total_estimasi_jam)<small class="muted">Estimasi {{ $o->total_estimasi_jam }} jam</small>@endif
+@if($o->status === 'dikerjakan' && $o->started_at)<small class="ord-run"><i class="bi bi-stopwatch"></i> Dikerjakan sejak {{ $o->started_at->format('d M, H:i') }} &middot; berjalan {{ $o->elapsed_label }}</small>@endif
 </div>
 
 <div class="ord-cell ord-total">
@@ -67,8 +70,9 @@
 <span class="muted small">Ubah status</span>
 <form action="{{ route('admin.orders.update', $o->id) }}" method="POST" class="seg">
 @csrf @method('PATCH')
-@foreach(['unpaid' => 'Pending', 'proses' => 'Proses', 'selesai' => 'Selesai'] as $val => $label)
-<button type="submit" name="status" value="{{ $val }}" class="seg-{{ $val }} {{ $o->status === $val ? 'on' : '' }}" @if($o->status === $val) aria-current="true" @endif @if($val === 'selesai' && $o->status !== 'selesai') onclick="return confirm('Tandai pesanan {{ $o->invoice }} sebagai selesai?')" @endif>{{ $label }}</button>
+@php $current = $o->status === 'antrian' ? 'paid' : $o->status; @endphp
+@foreach(['unpaid' => 'Pending', 'paid' => 'Dibayar', 'dikerjakan' => 'Dikerjakan', 'selesai' => 'Selesai'] as $val => $label)
+<button type="submit" name="status" value="{{ $val }}" class="seg-{{ $val }} {{ $current === $val ? 'on' : '' }}" @if($current === $val) aria-current="true" @endif @if($val === 'selesai' && $current !== 'selesai') onclick="return confirm('Tandai pesanan {{ $o->invoice }} sebagai selesai?')" @endif @if($val === 'dikerjakan' && $current !== 'dikerjakan') onclick="return confirm('Mulai pengerjaan {{ $o->invoice }}? Timer pengerjaan akan mulai berjalan sekarang.')" @endif>{{ $label }}</button>
 @endforeach
 </form>
 </footer>

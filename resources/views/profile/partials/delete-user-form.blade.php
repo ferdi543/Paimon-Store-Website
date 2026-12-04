@@ -1,55 +1,46 @@
-<section class="space-y-6">
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Delete Account') }}
-        </h2>
+<section>
+    <h5 class="mb-1">Hapus Akun</h5>
+    <p class="muted small mb-3">Setelah akun dihapus, seluruh data dan pesanan milikmu akan terhapus permanen. Simpan dulu data yang masih kamu butuhkan.</p>
 
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}
-        </p>
-    </header>
+    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirm-user-deletion">
+        <i class="bi bi-trash me-1"></i>Hapus Akun
+    </button>
 
-    <x-danger-button
-        x-data=""
-        x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
-    >{{ __('Delete Account') }}</x-danger-button>
+    <div class="modal fade" id="confirm-user-deletion" tabindex="-1" aria-labelledby="confirm-user-deletion-label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="POST" action="{{ route('profile.destroy') }}" class="modal-content">
+                @csrf
+                @method('DELETE')
 
-    <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
-            @csrf
-            @method('delete')
-
-            <h2 class="text-lg font-medium text-gray-900">
-                {{ __('Are you sure you want to delete your account?') }}
-            </h2>
-
-            <p class="mt-1 text-sm text-gray-600">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
-            </p>
-
-            <div class="mt-6">
-                <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
-
-                <x-text-input
-                    id="password"
-                    name="password"
-                    type="password"
-                    class="mt-1 block w-3/4"
-                    placeholder="{{ __('Password') }}"
-                />
-
-                <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
-            </div>
-
-            <div class="mt-6 flex justify-end">
-                <x-secondary-button x-on:click="$dispatch('close')">
-                    {{ __('Cancel') }}
-                </x-secondary-button>
-
-                <x-danger-button class="ms-3">
-                    {{ __('Delete Account') }}
-                </x-danger-button>
-            </div>
-        </form>
-    </x-modal>
+                <div class="modal-header border-0">
+                    <h5 class="modal-title" id="confirm-user-deletion-label">Yakin ingin menghapus akun?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="muted small">Akun dan semua datanya akan dihapus permanen. Masukkan password untuk mengonfirmasi.</p>
+                    <label for="delete_password" class="visually-hidden">Password</label>
+                    <input type="password" id="delete_password" name="password" placeholder="Password"
+                           class="form-control @if($errors->userDeletion->has('password')) is-invalid @endif">
+                    @foreach($errors->userDeletion->get('password') as $message)
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @endforeach
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-gold" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger">Hapus Akun</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </section>
+
+{{-- Jika validasi password gagal, buka lagi modalnya agar pesan error terlihat --}}
+@if($errors->userDeletion->isNotEmpty())
+    @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new bootstrap.Modal(document.getElementById('confirm-user-deletion')).show();
+        });
+    </script>
+    @endpush
+@endif

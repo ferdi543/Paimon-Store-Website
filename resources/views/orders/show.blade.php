@@ -4,13 +4,15 @@
 
 @section('content')
 @php
-    $st    = $order->effective_status; // unpaid | proses | selesai | expired
+    $st    = $order->effective_status; // unpaid | paid | antrian | dikerjakan | selesai | expired
     $money = fn ($n) => number_format($n, 0, ',', '.');
     $badge = fn ($t, $c) => '<span class="pg-b '.$c.'">'.$t.'</span>';
 
     $M = [
         'unpaid'  => ['c' => 'unpaid',  't' => 'Menunggu Pembayaran',      's' => 'Silakan lakukan pembayaran dengan metode yang kamu pilih.', 'ps' => $badge('UNPAID', 'u'),  'ts' => $badge('PENDING', 'a'),    'm' => 'Pesanan dibuat. Mohon selesaikan pembayaran.',         'step' => 1],
-        'proses'  => ['c' => 'proses',  't' => 'Pesanan Sedang Diproses',  's' => 'Pembayaran diterima. Booster sedang mengerjakan pesananmu.', 'ps' => $badge('PAID', 'g'),    'ts' => $badge('PROSES', 'b'),     'm' => 'Pembayaran diterima, pesanan sedang dikerjakan.',     'step' => 2],
+        'paid'    => ['c' => 'paid',    't' => 'Pembayaran Diterima',      's' => 'Pesananmu sudah dibayar dan menunggu giliran dikerjakan.',  'ps' => $badge('PAID', 'g'),    'ts' => $badge('DIBAYAR', 'g'),    'm' => 'Pembayaran diterima, menunggu giliran dikerjakan.',  'step' => 2],
+        'antrian' => ['c' => 'paid',    't' => 'Pesanan Dalam Antrian',    's' => 'Pembayaran diterima. Pesananmu sedang menunggu giliran.',   'ps' => $badge('PAID', 'g'),    'ts' => $badge('ANTRIAN', 'a'),    'm' => 'Pesanan dalam antrian pengerjaan.',                  'step' => 2],
+        'dikerjakan' => ['c' => 'dikerjakan', 't' => 'Pesanan Sedang Dikerjakan', 's' => 'Booster sedang mengerjakan pesananmu.',                     'ps' => $badge('PAID', 'g'),    'ts' => $badge('DIKERJAKAN', 'b'), 'm' => 'Pesananmu sedang dikerjakan.',                       'step' => 2],
         'selesai' => ['c' => 'selesai', 't' => 'Transaksi Selesai',        's' => 'Terima kasih sudah order di Paimon Store!',                  'ps' => $badge('PAID', 'g'),    'ts' => $badge('SELESAI', 'g'),    'm' => 'Pesanan selesai dikerjakan.',                         'step' => 4],
         'expired' => ['c' => 'expired', 't' => 'Pembayaran Kedaluwarsa',   's' => 'Waktu pembayaran habis. Silakan buat pesanan baru.',         'ps' => $badge('EXPIRED', 'x'), 'ts' => $badge('DIBATALKAN', 'x'), 'm' => 'Waktu pembayaran habis.',                               'step' => 1],
     ][$st];
@@ -18,7 +20,7 @@
     $steps = [
         ['bi-receipt', 'Transaksi Dibuat', 'Transaksi telah berhasil dibuat'],
         ['bi-wallet2', 'Pembayaran', 'Silakan melakukan pembayaran'],
-        ['bi-gear', 'Sedang Di Proses', 'Pembelian sedang dalam proses.'],
+        ['bi-gear', 'Dikerjakan', 'Pesanan sedang dikerjakan booster.'],
         ['bi-check2-circle', 'Transaksi Selesai', 'Transaksi telah berhasil dilakukan.'],
     ];
 
@@ -42,6 +44,10 @@
 <div class="pg-step {{ $cl }}"><div class="dot"><i class="bi {{ $cl === 'done' ? 'bi-check-lg' : ($cl === 'fail' ? 'bi-x-lg' : $x[0]) }}"></i></div><b>{{ $x[1] }}</b><small>{{ $x[2] }}</small></div>
 @endforeach
 </div>
+
+@if($st === 'dikerjakan' && $order->started_at)
+<div class="mt-4"><span class="pg-timer run"><i class="bi bi-stopwatch me-2"></i>Sudah dikerjakan&nbsp;<b id="pgRun" data-start="{{ $order->started_at->timestamp }}">{{ $order->elapsed_label }}</b></span>@if($order->total_estimasi_jam)<span class="muted small ms-3">Estimasi total {{ $order->total_estimasi_jam }} jam</span>@endif</div>
+@endif
 
 @if($st === 'unpaid')
 <div class="mt-4"><span class="pg-timer"><i class="bi bi-clock me-2"></i><span id="pgTimer" data-expire="{{ $order->expires_at->timestamp }}"></span></span></div>
@@ -91,7 +97,7 @@
 @endif
 
 <a href="https://wa.me/{{ config('paimon.whatsapp') }}" target="_blank" rel="noopener" class="btn btn-cta w-100 mt-4"><i class="bi bi-whatsapp me-2"></i>Contact Us</a>
-@if($st === 'selesai')
+@if($order->has_receipt)
 <a href="{{ route('orders.receipt', $order->invoice) }}" class="btn btn-gold w-100 mt-2">Lihat E-Receipt</a>
 @endif
 <a href="{{ route('orders.index') }}" class="btn btn-gold w-100 mt-2">Lihat History</a>
@@ -113,6 +119,13 @@ function tick(){const s=Math.floor((end-Date.now())/1000);if(s<=0){location.relo
 timer.textContent=Math.floor(s/3600)+' Jam  '+String(Math.floor(s%3600/60)).padStart(2,'0')+' Menit  '+String(s%60).padStart(2,'0')+' Detik'}
 tick();setInterval(tick,1000)}
 
+/* Lama pengerjaan berjalan (sejak admin menekan "Dikerjakan"). */
+const run=document.getElementById('pgRun');
+if(run){const st=+run.dataset.start*1000;
+function tickRun(){const s=Math.max(0,Math.floor((Date.now()-st)/1000));
+run.textContent=Math.floor(s/3600)+' jam '+String(Math.floor(s%3600/60)).padStart(2,'0')+' menit '+String(s%60).padStart(2,'0')+' detik'}
+tickRun();setInterval(tickRun,1000)}
+
 /* QR code (hanya untuk e-money) */
 const qr=document.getElementById('qr');
 if(qr&&window.QRCode){new QRCode(qr,{text:qr.dataset.text,width:200,height:200,colorDark:'#000000',colorLight:'#ffffff'});
@@ -120,7 +133,7 @@ document.getElementById('qrDl').addEventListener('click',e=>{const cv=qr.querySe
 
 /* Muat ulang halaman tiap 30 detik selama pesanan belum selesai/kedaluwarsa,
    supaya status yang diubah admin ikut terlihat. */
-@if(in_array($st, ['unpaid', 'proses']))
+@if(in_array($st, ['unpaid', 'paid', 'antrian', 'dikerjakan']))
 setTimeout(()=>location.reload(),30000);
 @endif
 </script>
