@@ -41,7 +41,6 @@ footer{border-top:1px solid var(--line);padding:2.5rem 0;text-align:center}foote
 @media print{body{background:#fff;color:#000}.glass{background:#fff;border-color:#999}h1,h2,h3,h4,h5{color:#000}.gold,.muted,.table{color:#333!important}}
 img.hero-art{inset:auto;top:0;right:0;width:72%;height:100%;object-fit:cover;object-position:60% center}
 
-/* ===== polish v2 ===== */
 html{scroll-behavior:smooth}section{scroll-margin-top:84px}
 :focus-visible{outline:2px solid var(--cy);outline-offset:3px}
 .btn{transition:transform .15s,background .15s,border-color .15s}.btn:hover{transform:translateY(-1px)}
@@ -78,7 +77,6 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .gm .body{padding:1.2rem 1.4rem 1.4rem}.gm h5{margin-bottom:.3rem}.gm p{color:#93a7c7;font-size:.88rem;margin:0 0 .9rem}.gm .go2{color:var(--cy);font-weight:700;font-size:.88rem}
 .g-gi{background:linear-gradient(135deg,#145a73,#2fb8c9 55%,#e8b04a)}.g-hsr{background:linear-gradient(135deg,#2a2468,#7a5bd6 60%,#d9a3f5)}.g-zzz{background:linear-gradient(135deg,#15151c,#3a3a48 45%,#f2a33a)}
 
-/* ===== halaman game ===== */
 .gpage{padding-top:6.2rem}
 .crumb{display:inline-flex;align-items:center;gap:.6rem;padding:.5rem 1rem;border:1px solid var(--line);border-radius:50rem;background:var(--glass);font-size:.85rem;color:#93a7c7}
 .crumb a{color:#c9d7ee}.crumb b{color:#fff}
@@ -121,14 +119,11 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .ginfo p{color:#b4c4de;line-height:1.8}
 @media(max-width:991px){.sum{position:static}.stp li span.t{display:none}.gicon{width:84px;height:84px;font-size:2.2rem}}
 
-
-
-/* logo game: gambar utuh (contain) + backdrop blur supaya tidak terpotong */
 .gimg{position:relative;padding:0;overflow:hidden}
 .gimg img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gimg .gbg{object-fit:cover;filter:blur(14px) brightness(.65);transform:scale(1.3)}
 .gimg .gfg{object-fit:cover}
-/* keranjang */
+
 .nom{position:relative;width:100%;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
 .nom .qb{display:none;position:absolute;top:.6rem;right:.6rem;background:var(--cy);color:#06122b;font-weight:800;font-size:.75rem;border-radius:999px;padding:.1rem .55rem}
 .nom.sel .qb{display:block}
@@ -143,7 +138,6 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .ci .rm{background:none;border:0;color:#ff7b8a;padding:0;margin-top:.4rem}
 .cart-empty{font-style:italic;color:#6f84a8;font-size:.85rem;padding:.4rem 0}
 
-/* halaman pembayaran */
 .pg-banner{padding:7.5rem 0 3rem;border-bottom:1px solid var(--line)}
 .pg-banner h1{font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:.4rem}.pg-banner p{font-weight:600}
 .pg-banner.unpaid{background:linear-gradient(135deg,#e8b04a,#f6d37a);color:#3a2a00}.pg-banner.unpaid h1{color:#2b1f00}
@@ -183,7 +177,6 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 
 @keyframes pgspin{to{transform:rotate(360deg)}}.spin{display:inline-block;animation:pgspin .7s linear infinite}
 
-/* Dropdown Layanan */
 .dropdown-menu{background:#0b1a3a;border:1px solid var(--line);border-radius:.8rem;padding:.5rem;min-width:240px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
 .dropdown-header{color:var(--cy);font-weight:700;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
 .dropdown-item{color:#e6eefc;border-radius:.5rem;font-size:.88rem;padding:.4rem .8rem}
@@ -191,11 +184,10 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .dropdown-divider{border-color:var(--line)}
 .nav-link.dropdown-toggle::after{vertical-align:.15em}
 .cat{scroll-margin-top:90px}
-/* Tombol kembali (payment) */
+
 .pg-back{display:inline-flex;align-items:center;gap:.5rem;color:#e6eefc;font-weight:600;font-size:.9rem;padding:.45rem 1rem .45rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--glass);margin-bottom:1.25rem}
 .pg-back:hover{color:var(--cy);border-color:var(--cy)}
 
-/* ===== Admin ===== */
 .side{display:flex;flex-direction:column;padding:1.4rem .9rem}
 .side>a{display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;position:relative}
 .side>a i{font-size:1.05rem;margin:0!important}
@@ -229,7 +221,6 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .gtab.active{background:var(--cy);border-color:var(--cy);color:#06142e}.gtab.active span{background:rgba(6,20,46,.15)}
 .hide-game th:first-child,.hide-game td:first-child{display:none}
 
-/* Login / Sign Up (kartu di tengah, latar penuh) */
 .auth3{min-height:100vh;position:relative;display:grid;place-items:center;padding:5rem 1rem 2.5rem}
 .auth-bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .auth3::before{content:"";position:fixed;inset:0;background:rgba(5,13,32,.74);z-index:-1}
@@ -251,7 +242,6 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .auth-card .form-check-input{background-color:rgba(255,255,255,.08);border-color:var(--line)}.auth-card .form-check-input:checked{background-color:var(--cy);border-color:var(--cy)}
 @media(max-width:575px){.auth-card{padding:1.8rem 1.25rem}.auth-perks small{display:none}}
 
-/* ===== Tambahan untuk versi Laravel/Blade ===== */
 .flash-wrap{position:fixed;top:4.6rem;right:1rem;z-index:1080;width:min(380px,calc(100vw - 2rem))}
 .alert{border-radius:.8rem;font-weight:600}
 .invalid-feedback{font-size:.82rem}
@@ -259,9 +249,6 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .side button.slink{display:block;width:100%;text-align:left;background:none;border:0;padding:.65rem 1rem;border-radius:.6rem;color:#c5d4ee;font-weight:600}
 .side button.slink:hover{background:rgba(139,220,255,.12);color:var(--cy)}
 
-
-
-/* ===== Pilih Paket: tab kategori + kartu rapi ===== */
 .ptabs{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.1rem}
 .ptab{display:inline-flex;align-items:center;gap:.45rem;padding:.55rem 1.1rem;border-radius:.8rem;border:1px solid var(--line);background:var(--glass);color:#c9d7ee;font-weight:600;font-size:.88rem;transition:background .15s,border-color .15s,color .15s}
 .ptab:hover{border-color:rgba(139,220,255,.5);color:#fff}
@@ -281,7 +268,6 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .pk-price{flex:none;padding:.3rem .8rem;border-radius:999px;background:rgba(139,220,255,.14);color:#fff;font-weight:800;font-size:.85rem}
 .nom.pkg:hover .in{transform:translateY(-2px)}
 
-/* ===== Pilih daerah + persen ===== */
 .rg-lbl{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a9bbd8;margin:.2rem 0 .5rem}
 .rgs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.1rem}
 .rg{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .9rem .35rem .35rem;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:#c9d7ee;font-weight:600;font-size:.84rem;transition:border-color .15s,background .15s}
@@ -310,7 +296,6 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .rg.rg-noimg{padding:.5rem 1rem}
 .pg-timer.run{background:rgba(77,163,255,.12);border-color:rgba(77,163,255,.5);color:#bfe0ff}
 
-/* ===== Halaman Proses Pesanan (/status-pengerjaan) ===== */
 .st-wrap{padding:7rem 12px 4rem;max-width:980px}
 .st-card{padding:1.3rem 1.4rem}
 .st-search{display:flex;gap:.7rem;flex-wrap:wrap}.st-search .field{flex:1;min-width:220px}

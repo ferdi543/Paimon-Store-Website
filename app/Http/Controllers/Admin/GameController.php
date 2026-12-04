@@ -12,9 +12,7 @@ use Illuminate\View\View;
 
 class GameController extends Controller
 {
-    /**
-     * Tampilkan daftar game di panel admin beserta fitur pencarian.
-     */
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('q', ''));
@@ -31,9 +29,6 @@ class GameController extends Controller
         return view('admin.games.index', compact('games'));
     }
 
-    /**
-     * Simpan game baru dari modal Tambah Game.
-     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateGame($request);
@@ -50,9 +45,6 @@ class GameController extends Controller
         return back()->with('success', 'Game berhasil ditambahkan.');
     }
 
-    /**
-     * Perbarui data game dari modal Edit Game.
-     */
     public function update(Request $request, Game $game): RedirectResponse
     {
         $validated = $this->validateGame($request);
@@ -73,9 +65,6 @@ class GameController extends Controller
         return back()->with('success', 'Data game berhasil diperbarui.');
     }
 
-    /**
-     * Hapus game beserta seluruh layanannya.
-     */
     public function destroy(Game $game): RedirectResponse
     {
         $this->deleteLocalImage($game->gambar);

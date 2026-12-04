@@ -6,31 +6,87 @@ use App\Models\Booster;
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Mengelola transisi 5 status order (unpaid -> paid -> antrian -> dikerjakan -> selesai),
- * ketersediaan worker (booster), serta snapshot status pengerjaan real-time dalam satuan jam.
- */
 class WorkProgressService
 {
-    /**
-     * Ubah status pesanan sekaligus menyinkronkan timestamp tahap & status worker.
-     */
-    public function transitionStatus(Order $order, string $newStatus, ?int $boosterId = null): Order
+
+    public function transitionStatus(Order $order, string $newStatus, ?int $boosterId = null): array
     {
         return DB::transaction(function () use ($order, $newStatus, $boosterId) {
             $previousBoosterId = $order->booster_id;
             $now = now();
 
             if ($newStatus === 'dikerjakan') {
-                $booster = $this->resolveBoosterForOrder($order, $boosterId);
-                $startedAt = $order->started_at ?? $now;
+                if ($boosterId !== null) {
+                    $booster = Booster::findOrFail($boosterId);
+
+                    if ($booster->status === 'offline') {
+                        return [
+                            'order' => $order->fresh(['game', 'booster', 'items.service']),
+                            'flash_type' => 'warning',
+                            'message' => "Penjoki {$booster->nama} sedang offline dan tidak dapat ditugaskan.",
+                        ];
+                    }
+
+                    $busyElsewhere = Order::where('booster_id', $booster->id)
+                        ->where('id', '!=', $order->id)
+                        ->where('status', 'dikerjakan')
+                        ->exists();
+
+                    if ($busyElsewhere) {
+                        if ($order->status !== 'dikerjakan') {
+                            $order->update([
+                                'status' => 'antrian',
+                                'booster_id' => null,
+                                'paid_at' => $order->paid_at ?? $now,
+                                'queued_at' => $order->queued_at ?? $now,
+                                'started_at' => null,
+                                'estimated_finish_at' => null,
+                                'completed_at' => null,
+                            ]);
+                        }
+
+                        return [
+                            'order' => $order->fresh(['game', 'booster', 'items.service']),
+                            'flash_type' => 'warning',
+                            'message' => "Penjoki {$booster->nama} sedang sibuk mengerjakan pesanan lain. Pesanan {$order->invoice} masuk ke Antrian.",
+                        ];
+                    }
+                } else {
+                    $booster = ($order->status === 'dikerjakan' && $order->booster)
+                        ? $order->booster
+                        : Booster::where('status', 'kosong')->orderBy('id')->first();
+
+                    if (! $booster) {
+                        $order->update([
+                            'status' => 'antrian',
+                            'booster_id' => null,
+                            'paid_at' => $order->paid_at ?? $now,
+                            'queued_at' => $order->queued_at ?? $now,
+                            'started_at' => null,
+                            'estimated_finish_at' => null,
+                            'completed_at' => null,
+                        ]);
+
+                        if ($previousBoosterId) {
+                            $this->releaseBoosterIfIdle($previousBoosterId, $order->id);
+                        }
+
+                        return [
+                            'order' => $order->fresh(['game', 'booster', 'items.service']),
+                            'flash_type' => 'warning',
+                            'message' => "Penjoki sedang penuh! Semua penjoki sedang sibuk. Pesanan {$order->invoice} masuk ke Antrian dan timer belum dijalankan.",
+                        ];
+                    }
+                }
+
+                $startedAt = ($order->status === 'dikerjakan' && $order->started_at) ? $order->started_at : $now;
                 $estimatedFinishAt = $order->total_estimasi_jam > 0
                     ? $startedAt->copy()->addHours($order->total_estimasi_jam)
                     : null;
 
                 $order->update([
                     'status' => 'dikerjakan',
-                    'booster_id' => $booster?->id,
+                    'booster_id' => $booster->id,
                     'paid_at' => $order->paid_at ?? $now,
                     'queued_at' => $order->queued_at ?? $now,
                     'started_at' => $startedAt,
@@ -38,14 +94,22 @@ class WorkProgressService
                     'completed_at' => null,
                 ]);
 
-                if ($booster && $booster->status !== 'sibuk') {
+                if ($booster->status !== 'sibuk') {
                     $booster->update(['status' => 'sibuk']);
                 }
 
-                if ($previousBoosterId && $previousBoosterId !== $booster?->id) {
+                if ($previousBoosterId && $previousBoosterId !== $booster->id) {
                     $this->releaseBoosterIfIdle($previousBoosterId, $order->id);
                 }
-            } elseif ($newStatus === 'selesai') {
+
+                return [
+                    'order' => $order->fresh(['game', 'booster', 'items.service']),
+                    'flash_type' => 'success',
+                    'message' => "Pesanan {$order->invoice} mulai dikerjakan oleh {$booster->nama}.",
+                ];
+            }
+
+            if ($newStatus === 'selesai') {
                 $order->update([
                     'status' => 'selesai',
                     'paid_at' => $order->paid_at ?? $now,
@@ -99,21 +163,22 @@ class WorkProgressService
                 }
             }
 
-            return $order->fresh(['game', 'booster', 'items.service']);
+            return [
+                'order' => $order->fresh(['game', 'booster', 'items.service']),
+                'flash_type' => 'success',
+                'message' => "Status pesanan {$order->invoice} diperbarui.",
+            ];
         });
     }
 
-    /**
-     * Susun snapshot lengkap pengerjaan aktif, antrian customer, & ketersediaan worker.
-     *
-     * @return array<string, mixed>
-     */
     public function buildPublicSnapshot(): array
     {
         $now = now();
 
         $activeOrders = Order::with(['game', 'booster', 'items.service'])
             ->where('status', 'dikerjakan')
+            ->whereNotNull('booster_id')
+            ->whereNotNull('started_at')
             ->orderBy('started_at')
             ->orderBy('id')
             ->get();
@@ -191,11 +256,6 @@ class WorkProgressService
         ];
     }
 
-    /**
-     * Format satu order aktif menjadi struktur ringkas aman untuk ditampilkan ke customer/publik.
-     *
-     * @return array<string, mixed>
-     */
     public function formatActiveJob(Order $order): array
     {
         return [
@@ -236,12 +296,6 @@ class WorkProgressService
         ];
     }
 
-    /**
-     * Cari satu pesanan lewat nomor invoice untuk halaman "Cek Pesanan".
-     * Hanya mengembalikan info aman (tanpa email/password akun maupun nomor WhatsApp).
-     *
-     * @return array<string, mixed>|null
-     */
     public function lookupByInvoice(string $invoice): ?array
     {
         $order = Order::with(['game', 'items'])
@@ -252,7 +306,7 @@ class WorkProgressService
             return null;
         }
 
-        $working = $order->status === 'dikerjakan' && $order->started_at;
+        $working = $order->status === 'dikerjakan' && $order->booster_id && $order->started_at;
 
         return [
             'invoice' => $order->invoice,
@@ -270,19 +324,6 @@ class WorkProgressService
             'elapsed_label' => $order->elapsed_label,
             'remaining_hours' => $order->remaining_hours,
         ];
-    }
-
-    private function resolveBoosterForOrder(Order $order, ?int $boosterId): ?Booster
-    {
-        if ($boosterId !== null) {
-            return Booster::findOrFail($boosterId);
-        }
-
-        if ($order->booster_id) {
-            return $order->booster;
-        }
-
-        return Booster::where('status', 'kosong')->orderBy('id')->first();
     }
 
     private function releaseBoosterIfIdle(int $boosterId, int $excludeOrderId): void

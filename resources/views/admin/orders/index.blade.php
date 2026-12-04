@@ -4,13 +4,25 @@
 
 @section('content')
 @php
-    // Tab filter. Status 'antrian' (data lama) digabung ke tab "Dibayar".
-    $labels = ['unpaid' => 'Pending', 'paid' => 'Dibayar', 'dikerjakan' => 'Dikerjakan', 'selesai' => 'Selesai', 'expired' => 'Kedaluwarsa'];
-    $tab = fn ($o) => $o->effective_status === 'antrian' ? 'paid' : $o->effective_status;
+    $labels = ['unpaid' => 'Pending', 'paid' => 'Dibayar', 'antrian' => 'Antrian', 'dikerjakan' => 'Dikerjakan', 'selesai' => 'Selesai', 'expired' => 'Kedaluwarsa'];
+    $tab = fn ($o) => $o->effective_status;
     $count = fn (string $s) => $orders->filter(fn ($o) => $tab($o) === $s)->count();
 @endphp
 
-<div class="ph"><div><p>Pantau pesanan masuk dan ubah statusnya sesuai progres pengerjaan.</p></div></div>
+<div class="ph d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <p class="mb-0">Pantau pesanan masuk dan ubah statusnya sesuai progres pengerjaan.</p>
+    <span class="badge {{ $availableBoosters === 0 ? 'bg-warning text-dark' : 'b-selesai' }} px-3 py-2">
+        <i class="bi {{ $availableBoosters === 0 ? 'bi-exclamation-triangle-fill' : 'bi-person-check-fill' }} me-1"></i>
+        {{ $availableBoosters }}/{{ $totalBoosters }} penjoki tersedia
+    </span>
+</div>
+
+@if($availableBoosters === 0)
+<div class="alert alert-warning d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+    <div><strong>Penjoki sedang penuh!</strong> Semua penjoki sedang sibuk menjoki ({{ $busyBoosters }}/{{ $totalBoosters }}). Pesanan yang dicoba masuk ke <b>Dikerjakan</b> akan otomatis masuk ke <b>Antrian</b> sampai ada penjoki yang selesai.</div>
+</div>
+@endif
 
 <div class="ord-tools">
 <div class="ord-tabs" role="tablist" aria-label="Filter status">
@@ -56,7 +68,8 @@
 @endforeach
 </ul>
 @if($o->total_estimasi_jam)<small class="muted">Estimasi {{ $o->total_estimasi_jam }} jam</small>@endif
-@if($o->status === 'dikerjakan' && $o->started_at)<small class="ord-run"><i class="bi bi-stopwatch"></i> Dikerjakan sejak {{ $o->started_at->format('d M, H:i') }} &middot; berjalan {{ $o->elapsed_label }}</small>@endif
+@if($o->status === 'antrian')<small class="text-warning"><i class="bi bi-hourglass-split"></i> Menunggu penjoki kosong (timer belum berjalan)</small>@endif
+@if($o->status === 'dikerjakan' && $o->booster && $o->started_at)<small class="ord-run" data-start="{{ $o->started_at->timestamp }}" data-server="{{ now()->timestamp }}"><i class="bi bi-stopwatch"></i> {{ $o->booster->nama }} &middot; sejak {{ $o->started_at->format('d M, H:i') }} &middot; <span class="ord-elapsed">{{ $o->elapsed_label }}</span></small>@endif
 </div>
 
 <div class="ord-cell ord-total">
@@ -70,9 +83,8 @@
 <span class="muted small">Ubah status</span>
 <form action="{{ route('admin.orders.update', $o->id) }}" method="POST" class="seg">
 @csrf @method('PATCH')
-@php $current = $o->status === 'antrian' ? 'paid' : $o->status; @endphp
-@foreach(['unpaid' => 'Pending', 'paid' => 'Dibayar', 'dikerjakan' => 'Dikerjakan', 'selesai' => 'Selesai'] as $val => $label)
-<button type="submit" name="status" value="{{ $val }}" class="seg-{{ $val }} {{ $current === $val ? 'on' : '' }}" @if($current === $val) aria-current="true" @endif @if($val === 'selesai' && $current !== 'selesai') onclick="return confirm('Tandai pesanan {{ $o->invoice }} sebagai selesai?')" @endif @if($val === 'dikerjakan' && $current !== 'dikerjakan') onclick="return confirm('Mulai pengerjaan {{ $o->invoice }}? Timer pengerjaan akan mulai berjalan sekarang.')" @endif>{{ $label }}</button>
+@foreach(['unpaid' => 'Pending', 'paid' => 'Dibayar', 'antrian' => 'Antrian', 'dikerjakan' => 'Dikerjakan', 'selesai' => 'Selesai'] as $val => $label)
+<button type="submit" name="status" value="{{ $val }}" class="seg-{{ $val }} {{ $o->status === $val ? 'on' : '' }}" @if($o->status === $val) aria-current="true" @endif @if($val === 'selesai' && $o->status !== 'selesai') onclick="return confirm('Tandai pesanan {{ $o->invoice }} sebagai selesai?')" @endif @if($val === 'dikerjakan' && $o->status !== 'dikerjakan') onclick="return confirm('Mulai pengerjaan {{ $o->invoice }}? Timer pengerjaan akan mulai berjalan sekarang.')" @endif>{{ $label }}</button>
 @endforeach
 </form>
 </footer>
@@ -108,6 +120,19 @@
         setTimeout(function () { i.className = 'bi bi-clipboard'; b.classList.remove('done'); }, 1400);
       });
     });
+  });
+
+  function fmt(sec) {
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+    return h + ' jam ' + m + ' menit';
+  }
+  document.querySelectorAll('.ord-run[data-start]').forEach(function (el) {
+    var start = +el.dataset.start, server = +el.dataset.server, span = el.querySelector('.ord-elapsed');
+    if (!start || !span) return;
+    var offset = server * 1000 - Date.now();
+    function tick() { span.textContent = fmt(Math.max(0, Math.floor((Date.now() + offset) / 1000 - start))); }
+    tick();
+    setInterval(tick, 10000);
   });
 })();
 </script>

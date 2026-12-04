@@ -10,9 +10,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    /**
-     * Ringkasan statistik toko untuk panel admin.
-     */
+
     public function index(): View
     {
         $totalGames = Game::count();

@@ -22,7 +22,7 @@
 </div></div></nav>
 @if(request()->routeIs('home'))
 <script>
-/* Scroll-spy: tandai menu aktif sesuai bagian halaman beranda yang sedang terlihat */
+
 document.addEventListener('DOMContentLoaded',function(){
   var L={};document.querySelectorAll('[data-spy]').forEach(function(a){L[a.dataset.spy]=a});
   function update(){

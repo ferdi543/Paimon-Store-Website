@@ -6,9 +6,6 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Memastikan hanya pengguna dengan role admin yang dapat mengakses panel admin.
- */
 class EnsureAdmin
 {
     public function handle(Request $request, Closure $next): Response

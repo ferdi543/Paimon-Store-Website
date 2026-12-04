@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    // Penjelasan singkat status untuk hasil pencarian invoice.
+
     $hint = [
         'unpaid'     => 'Menunggu pembayaran.',
         'paid'       => 'Pembayaran diterima, menunggu giliran dikerjakan.',
@@ -14,7 +14,7 @@
         'expired'    => 'Batas waktu pembayaran sudah lewat.',
     ];
     $waiting = $summary['paid_orders_count'] + $summary['queued_orders_count'];
-    // Tanda perubahan data, dipakai JS untuk memuat ulang halaman jika ada pesanan baru dikerjakan/selesai.
+
     $signature = collect($active_jobs)->pluck('invoice_masked')->implode(',').'|'.$summary['paid_orders_count'].'|'.$summary['queued_orders_count'];
 @endphp
 
@@ -22,7 +22,6 @@
     <h2 class="mb-1">Proses Pesanan</h2>
     <p class="muted mb-4">Pantau pesanan yang sedang dikerjakan dan berapa lama pengerjaannya, secara real-time.</p>
 
-    {{-- ===== Cek Pesanan (cari lewat invoice) ===== --}}
     <section class="glass st-card mb-4">
         <h5 class="mb-1">Cek Pesanan</h5>
         <p class="muted small mb-3">Masukkan nomor invoice untuk melihat status pesananmu.</p>
@@ -60,14 +59,12 @@
         @endif
     </section>
 
-    {{-- ===== Ringkasan ===== --}}
     <div class="st-chips mb-4">
         <div class="glass"><b>{{ $summary['active_orders_count'] }}</b><span>Sedang dikerjakan</span></div>
         <div class="glass"><b>{{ $waiting }}</b><span>Menunggu giliran</span></div>
         <div class="glass"><b>{{ $summary['available_count'] }}/{{ $summary['total_workers'] }}</b><span>Penjoki tersedia</span></div>
     </div>
 
-    {{-- ===== Daftar pesanan yang sedang dikerjakan ===== --}}
     <section class="glass st-card">
         <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
             <div><h5 class="mb-0">Pesanan Sedang Dikerjakan</h5><small class="muted">Waktu dihitung sejak admin menandai pesanan sebagai Dikerjakan.</small></div>
@@ -111,7 +108,6 @@
   var root = document.getElementById('stRoot');
   if (!root) return;
 
-  /* Selisih jam server dan jam browser, supaya timer akurat walau jam perangkat salah. */
   var offset = (+root.dataset.server) * 1000 - Date.now();
 
   function fmt(sec) {
@@ -119,7 +115,6 @@
     return h + ' jam ' + String(m).padStart(2, '0') + ' menit ' + String(s).padStart(2, '0') + ' detik';
   }
 
-  /* Tampilkan lama pengerjaan yang berjalan tiap detik. */
   function tick() {
     document.querySelectorAll('.st-run').forEach(function (el) {
       var start = +el.dataset.start;
@@ -130,7 +125,6 @@
   tick();
   setInterval(tick, 1000);
 
-  /* Cek perubahan data tiap 20 detik; jika ada pesanan masuk/keluar dari "Dikerjakan", muat ulang halaman. */
   setInterval(function () {
     fetch(root.dataset.feed, { headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.json(); })

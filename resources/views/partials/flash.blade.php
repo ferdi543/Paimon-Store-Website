@@ -1,6 +1,5 @@
-{{-- Pesan sukses/gagal dari controller: return back()->with('success', '...') --}}
 @php
-    // Kode status bawaan Breeze (with('status', 'kode')) diterjemahkan jadi kalimat yang ramah dibaca.
+
     $statusMessages = [
         'profile-updated'        => 'Profil berhasil diperbarui.',
         'password-updated'       => 'Password berhasil diperbarui.',
@@ -9,11 +8,17 @@
     $status = session('status');
     $successMessage = session('success') ?? ($statusMessages[$status] ?? $status);
 @endphp
-@if($successMessage || session('error'))
+@if($successMessage || session('warning') || session('error'))
 <div class="flash-wrap d-print-none">
     @if($successMessage)
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ $successMessage }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    @endif
+    @if(session('warning'))
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            {{ session('warning') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
         </div>
     @endif

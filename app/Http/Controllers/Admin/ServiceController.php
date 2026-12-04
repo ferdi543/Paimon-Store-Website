@@ -15,9 +15,7 @@ use Illuminate\View\View;
 
 class ServiceController extends Controller
 {
-    /**
-     * Tampilkan pricelist layanan joki dengan tab game, filter kategori, dan pencarian.
-     */
+
     public function index(Request $request): View
     {
         $games = Game::withCount('services')->orderBy('id')->get();
@@ -38,9 +36,6 @@ class ServiceController extends Controller
         return view('admin.services.index', compact('games', 'services', 'categories'));
     }
 
-    /**
-     * Simpan layanan pricelist baru.
-     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateService($request);
@@ -53,9 +48,6 @@ class ServiceController extends Controller
         return back()->with('success', 'Layanan pricelist berhasil ditambahkan.');
     }
 
-    /**
-     * Perbarui layanan pricelist.
-     */
     public function update(Request $request, Service $service): RedirectResponse
     {
         $validated = $this->validateService($request);
@@ -68,9 +60,6 @@ class ServiceController extends Controller
         return back()->with('success', 'Layanan pricelist berhasil diperbarui.');
     }
 
-    /**
-     * Hapus layanan pricelist.
-     */
     public function destroy(Service $service): RedirectResponse
     {
         $this->deleteLocalImage($service->gambar);
@@ -92,9 +81,6 @@ class ServiceController extends Controller
         ]);
     }
 
-    /**
-     * Simpan foto upload (jika ada) dan buang foto lama; tanpa upload, foto lama dibiarkan.
-     */
     private function withImage(Request $request, array $validated, ?Service $service = null): array
     {
         if ($request->hasFile('gambar')) {

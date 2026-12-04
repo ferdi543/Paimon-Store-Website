@@ -8,23 +8,23 @@
     $groups     = $services->groupBy('kategori');
     $methods    = config('paimon.payment_methods');
     $oldPay     = old('payment_method');
-    // tab pembayaran yang aktif: tab yang berisi metode terpilih (jika ada), kalau tidak tab pertama
+
     $activeTab  = 0;
     foreach (array_values($methods) as $gi => $list) {
         foreach ($list as $m) { if ($m['name'] === $oldPay) { $activeTab = $gi; } }
     }
     $totalMethods = collect($methods)->flatten(1)->count();
     $money = fn ($n) => number_format($n, 0, ',', '.');
-    $oldItems = old('items', []); // dipakai JS untuk memulihkan keranjang setelah validasi gagal
-    // Susun tab kategori: kategori yang punya layanan "(1%)" ditampilkan per region + pilihan persen
+    $oldItems = old('items', []);
+
     $packer  = app(\App\Services\RegionPackager::class);
-    // foto pertama yang ada dari layanan yang diberikan (mis. versi 100% atau 1%), kalau tidak ada pakai gambar game
+
     $showLogo = ! in_array($game->theme, config('paimon.tanpa_logo_paket', []), true);
-    // kategori yang kartunya tampil tanpa logo/foto
+
     $kategoriTanpaLogo = ['Other Services', 'Quest'];
     $imgOf   = fn (...$svcs) => collect($svcs)->first(fn ($x) => $x && $x->gambar_url)?->gambar_url ?? ($showLogo ? $game->gambar_url : null);
     $packs   = [];
-    $svcMap  = []; // dipakai JS: id => info layanan
+    $svcMap  = [];
     $gi = 0;
     foreach ($groups as $kategori => $list) {
         $packs[$kategori] = $packer->pack($list);
@@ -185,9 +185,7 @@
 
 @push('scripts')
 <script>
-/* Keranjang di sisi browser (hanya tampilan). Yang dikirim ke server adalah
-   input tersembunyi items[service_id]=jumlah. Harga & total dihitung ulang di server.
-   Layanan "(1%)": jumlah = persen yang dipilih (1-99). */
+
 const f=document.getElementById('orderForm'),$=i=>document.getElementById(i),rp=n=>'Rp '+n.toLocaleString('id-ID');
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SV=@json($svcMap);
@@ -219,7 +217,6 @@ set('sSub',rp(sub));set('sFee',rp(fee));set('sTot',rp(ids.length?sub+fee:0));
 const go=$('go');if(go){go.disabled=!ids.length;go.textContent=ids.length?'Buat Pesanan':'Isi keranjang dulu'}}
 f.addEventListener('input',calc);f.addEventListener('change',calc);
 
-/* tab kategori + pilihan region + persen */
 function showPane(id){document.querySelectorAll('.ptab').forEach(t=>t.classList.toggle('active',t.dataset.pane===id));document.querySelectorAll('.ppane').forEach(p=>p.classList.toggle('show',p.id===id))}
 function showRg(id){const pn=document.getElementById(id);if(!pn)return;const pane=pn.closest('.ppane');pane.querySelectorAll('.rg').forEach(b=>b.classList.toggle('active',b.dataset.rg===id));pane.querySelectorAll('.rg-panel').forEach(x=>x.classList.toggle('show',x===pn))}
 document.querySelectorAll('.ptab').forEach(t=>t.addEventListener('click',()=>showPane(t.dataset.pane)));

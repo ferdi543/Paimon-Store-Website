@@ -13,9 +13,7 @@ use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
-    /**
-     * Tambah kategori layanan baru.
-     */
+
     public function store(Request $request): RedirectResponse
     {
         $request->merge(['nama' => trim((string) $request->input('nama'))]);
@@ -32,9 +30,6 @@ class CategoryController extends Controller
         return back()->with('success', 'Kategori berhasil ditambahkan.');
     }
 
-    /**
-     * Ubah nama kategori dan sinkronkan ke seluruh layanan terkait.
-     */
     public function update(Request $request, Category $category): RedirectResponse
     {
         $request->merge(['edit_nama' => trim((string) $request->input('edit_nama'))]);
@@ -65,9 +60,6 @@ class CategoryController extends Controller
         return back()->with('success', 'Kategori berhasil diperbarui.');
     }
 
-    /**
-     * Hapus kategori jika tidak sedang dipakai oleh layanan apa pun.
-     */
     public function destroy(Category $category): RedirectResponse
     {
         if (Service::where('kategori', $category->nama)->exists()) {

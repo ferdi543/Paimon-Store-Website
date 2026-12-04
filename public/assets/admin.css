@@ -1,10 +1,7 @@
-/* Panel admin Paimon Store: layout bergaya client area (sidebar gradasi, topbar, kartu statistik).
-   Dimuat setelah style.css agar menimpa gaya admin lama. Warna mengikuti tema toko (navy + cyan). */
 body.adm{--side-w:262px;--g1:#1b5fa8;--g2:#0f7fa6;--g3:#1fb39a;--ink:#06142e}
 body.adm .adm-body{margin-left:var(--side-w);min-height:100vh}
 body.adm .main{margin-left:0;padding:1.25rem 2rem 2.5rem}
 
-/* Sidebar */
 body.adm .side{width:var(--side-w);min-height:100vh;height:100vh;overflow-y:auto;z-index:1040;display:flex;flex-direction:column;
   background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);border-right:0;padding:1.4rem 1rem 1rem}
 body.adm .side-logo{display:flex;align-items:center;gap:.6rem;padding:.2rem .6rem 1.4rem;color:#fff;font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
@@ -20,7 +17,6 @@ body.adm .side-out{margin-top:auto;padding-top:1rem}
 body.adm .side-out button{display:flex;align-items:center;gap:.75rem;width:100%;padding:.7rem .85rem;border:1px solid rgba(255,255,255,.35);border-radius:.6rem;background:transparent;color:#fff;font-weight:700}
 body.adm .side-out button:hover{background:rgba(255,255,255,.16)}
 
-/* Topbar */
 body.adm .topbar{display:flex;align-items:center;gap:1rem;padding:1.1rem 2rem .6rem}
 body.adm .top-title{flex:1;min-width:0}
 body.adm .top-title h1{font-size:1.9rem;margin:0 0 .35rem;letter-spacing:-.03em}
@@ -39,11 +35,9 @@ body.adm .dropdown-menu{background:var(--bg2);border:1px solid var(--line);borde
 body.adm .dropdown-item{border-radius:.5rem;font-weight:600;font-size:.9rem}
 body.adm .dropdown-item:active{background:var(--cy);color:var(--ink)}
 
-/* Header halaman (deskripsi + tombol aksi) */
 body.adm .ph{margin-bottom:1.1rem;align-items:center}
 body.adm .ph p{margin:0;font-size:.95rem}
 
-/* Kartu statistik: angka besar, ikon watermark, bar aksi di bawah */
 body.adm .stat-card{position:relative;overflow:hidden;border-radius:1rem;background:var(--glass);border:1px solid var(--line);display:flex;flex-direction:column;height:100%}
 body.adm .stat-card .sc-body{position:relative;padding:1.2rem 1.3rem 1rem;flex:1}
 body.adm .stat-card .sc-ico{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);font-size:4.8rem;color:rgba(255,255,255,.07);line-height:1}
@@ -54,7 +48,6 @@ body.adm .stat-card .sc-foot:hover{filter:brightness(1.12);color:#fff}
 body.adm .stat-card.alt .sc-num{color:#9aa4ff}
 body.adm .stat-card.alt .sc-foot{background:linear-gradient(90deg,#3b43b5,#6F7BF7)}
 
-/* Banner sambutan + kartu aksi */
 body.adm .welcome{position:relative;overflow:hidden;border-radius:1rem;border:1px solid var(--line);min-height:250px;padding:1.8rem;display:flex;flex-direction:column;justify-content:center;
   background:linear-gradient(100deg,rgba(7,18,43,.96) 25%,rgba(10,38,88,.55)),url('../img/hero.webp') right center/cover}
 body.adm .welcome h2{font-size:1.7rem;max-width:460px}
@@ -67,12 +60,10 @@ body.adm .promo .pr-top span{font-weight:600;opacity:.9}
 body.adm .promo .pr-body{padding:1.2rem 1.5rem;display:flex;flex-direction:column;gap:.9rem;flex:1;justify-content:space-between}
 body.adm .promo .pr-body h5{font-size:1.05rem;line-height:1.4;margin:0}
 
-/* Tabel */
 body.adm .main .glass{border-radius:1rem}
 body.adm .main .table thead th{background:rgba(255,255,255,.04);border-bottom:1px solid var(--line)}
 body.adm .main .table-responsive{padding:.5rem .8rem!important}
 
-/* Responsif: sidebar menjadi drawer */
 body.adm .side-backdrop{display:none}
 @media(max-width:991px){
   body.adm .adm-body{margin-left:0}
@@ -86,7 +77,6 @@ body.adm .side-backdrop{display:none}
 }
 @media(prefers-reduced-motion:reduce){body.adm .side{transition:none}}
 
-/* ===== Kelola Pesanan ===== */
 body.adm{--s-unpaid:#F4C056;--s-paid:#2DD4BF;--s-dikerjakan:#4DA3FF;--s-selesai:#3DBE7A;--s-expired:#6b7a93}
 body.adm .s-unpaid{--c:var(--s-unpaid)}body.adm .s-paid,body.adm .s-antrian{--c:var(--s-paid)}body.adm .s-dikerjakan{--c:var(--s-dikerjakan)}
 body.adm .s-selesai{--c:var(--s-selesai)}body.adm .s-expired{--c:var(--s-expired)}
@@ -135,6 +125,7 @@ body.adm .seg button:hover{background:rgba(255,255,255,.08);color:#fff}
 body.adm .seg button.on{cursor:default;color:#06142e}
 body.adm .seg .seg-unpaid.on{background:var(--s-unpaid)}
 body.adm .seg .seg-paid.on{background:var(--s-paid)}
+body.adm .seg .seg-antrian.on{background:#b79cff;color:#06142e}
 body.adm .seg .seg-dikerjakan.on{background:var(--s-dikerjakan);color:#fff}
 body.adm .ord-run{margin-top:.2rem;font-size:.78rem;color:#8ec5ff;font-weight:600}
 body.adm .seg .seg-selesai.on{background:var(--s-selesai);color:#fff}
@@ -152,8 +143,6 @@ body.adm .ord-empty p{margin:0}
   body.adm .ord-tools .tools,body.adm .ord-tools .tools .search{max-width:none;width:100%}
 }
 
-
-/* ===== Redesign: Daftar Game (kartu bergambar) ===== */
 body.adm .gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.1rem}
 body.adm .gcard{display:flex;flex-direction:column;border-radius:1rem;overflow:hidden;background:var(--glass);border:1px solid var(--line);transition:border-color .2s}
 body.adm .gcard:hover{border-color:rgba(139,220,255,.5)}
@@ -175,7 +164,6 @@ body.adm .gcard-add{min-height:260px;justify-content:center;align-items:center;g
 body.adm .gcard-add i{font-size:2.2rem}
 body.adm .gcard-add:hover{background:rgba(139,220,255,.08);border-color:var(--cy)}
 
-/* ===== Redesign: Layanan (kartu per game, kategori berwarna) ===== */
 body.adm .gthumb{width:26px;height:26px;flex:none;border-radius:.45rem;display:inline-grid;place-items:center;font-size:.8rem;color:#fff;position:relative;overflow:hidden}
 body.adm .gthumb.gimg .gbg{display:none}
 body.adm .gthumb.gimg .gfg{object-fit:cover;object-position:50% 20%}
@@ -203,7 +191,6 @@ body.adm .sv-bottom{display:flex;justify-content:space-between;align-items:cente
 body.adm .sv-bottom b{color:var(--cy);font-size:1.08rem}
 @media(max-width:575px){body.adm .gm-grid,body.adm .sv-grid{grid-template-columns:1fr}}
 
-/* ===== Modal Gabungan Layanan & Kategori ===== */
 body.adm .crud-tabs{display:flex;gap:.4rem;padding:.25rem;border-radius:.75rem;background:rgba(0,0,0,.22);border:1px solid var(--line)}
 body.adm .crud-tabs .nav-link{display:flex;align-items:center;justify-content:center;gap:.45rem;border:0;border-radius:.55rem;padding:.5rem .9rem;color:#a9bbd8;font-weight:700;font-size:.88rem;background:transparent}
 body.adm .crud-tabs .nav-link span{padding:0 .45rem;border-radius:999px;background:rgba(255,255,255,.1);font-size:.74rem;line-height:1.5}

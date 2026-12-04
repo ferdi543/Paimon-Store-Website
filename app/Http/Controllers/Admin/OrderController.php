@@ -13,9 +13,7 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    /**
-     * Daftar seluruh pesanan pelanggan di panel admin.
-     */
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('q', ''));
@@ -32,13 +30,19 @@ class OrderController extends Controller
             ->get();
 
         $boosters = Booster::orderBy('id')->get();
+        $availableBoosters = $boosters->where('status', 'kosong')->count();
+        $busyBoosters = $boosters->where('status', 'sibuk')->count();
+        $totalBoosters = $boosters->count();
 
-        return view('admin.orders.index', compact('orders', 'boosters'));
+        return view('admin.orders.index', compact(
+            'orders',
+            'boosters',
+            'availableBoosters',
+            'busyBoosters',
+            'totalBoosters'
+        ));
     }
 
-    /**
-     * Ubah status pesanan, penugasan worker, dan timestamp pengerjaan dalam satuan jam.
-     */
     public function update(Request $request, Order $order, WorkProgressService $progress): RedirectResponse
     {
         $validated = $request->validate([
@@ -47,8 +51,8 @@ class OrderController extends Controller
         ]);
 
         $boosterId = isset($validated['booster_id']) ? (int) $validated['booster_id'] : null;
-        $progress->transitionStatus($order, $validated['status'], $boosterId);
+        $result = $progress->transitionStatus($order, $validated['status'], $boosterId);
 
-        return back()->with('success', "Status pesanan {$order->invoice} diperbarui.");
+        return back()->with($result['flash_type'], $result['message']);
     }
 }

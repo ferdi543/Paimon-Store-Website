@@ -12,9 +12,7 @@ use Illuminate\View\View;
 
 class BoosterController extends Controller
 {
-    /**
-     * Daftar worker (penjoki) beserta order aktif yang sedang ditangani.
-     */
+
     public function index(Request $request): View|JsonResponse
     {
         $boosters = Booster::with(['activeOrder.game', 'activeOrder.items'])
@@ -28,9 +26,6 @@ class BoosterController extends Controller
         return view('admin.boosters.index', compact('boosters'));
     }
 
-    /**
-     * Tambah worker (penjoki) baru.
-     */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
@@ -52,9 +47,6 @@ class BoosterController extends Controller
         return back()->with('success', 'Worker berhasil ditambahkan.');
     }
 
-    /**
-     * Perbarui data atau status ketersediaan worker.
-     */
     public function update(Request $request, Booster $booster): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
@@ -72,9 +64,6 @@ class BoosterController extends Controller
         return back()->with('success', 'Data worker berhasil diperbarui.');
     }
 
-    /**
-     * Hapus worker jika tidak sedang mengerjakan pesanan aktif.
-     */
     public function destroy(Request $request, Booster $booster): RedirectResponse|JsonResponse
     {
         if ($booster->orders()->where('status', 'dikerjakan')->exists()) {

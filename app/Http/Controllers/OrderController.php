@@ -14,9 +14,7 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    /**
-     * Riwayat pesanan milik pengguna yang sedang login.
-     */
+
     public function index(Request $request): View
     {
         $orders = $request->user()
@@ -28,9 +26,6 @@ class OrderController extends Controller
         return view('orders.history', compact('orders'));
     }
 
-    /**
-     * Simpan pesanan baru dengan perhitungan harga dan biaya di sisi server.
-     */
     public function store(Request $request, Game $game): RedirectResponse
     {
         $paymentMap = collect(config('paimon.payment_methods'))
@@ -69,7 +64,7 @@ class OrderController extends Controller
             $service = $services->get((int) $serviceId);
             $qtyInt = (int) $qty;
             $subtotal += $service->harga * $qtyInt;
-            // Layanan satuan persen: estimasi proporsional (qty = jumlah persen), bukan dikali qty.
+
             $jam = $service->isPercentUnit()
                 ? (int) ceil($service->estimasi_jam * $qtyInt / 100)
                 : $service->estimasi_jam * $qtyInt;
@@ -118,9 +113,6 @@ class OrderController extends Controller
             ->with('success', 'Pesanan berhasil dibuat. Silakan selesaikan pembayaran.');
     }
 
-    /**
-     * Halaman detail pembayaran & status transaksi.
-     */
     public function show(Request $request, Order $order): View
     {
         $this->authorizeOrder($request, $order);
@@ -129,9 +121,6 @@ class OrderController extends Controller
         return view('orders.show', compact('order'));
     }
 
-    /**
-     * Halaman E-Receipt transaksi (tersedia sejak pembayaran berhasil).
-     */
     public function receipt(Request $request, Order $order): View|RedirectResponse
     {
         $this->authorizeOrder($request, $order);

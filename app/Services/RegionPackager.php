@@ -5,16 +5,9 @@ namespace App\Services;
 use App\Models\Service;
 use Illuminate\Support\Collection;
 
-/**
- * Menggabungkan layanan "Region" (100%) dengan layanan "Region (1%)" miliknya
- * supaya di halaman pesan pelanggan cukup memilih region lalu jumlah persen.
- */
 class RegionPackager
 {
-    /**
-     * @param  Collection<int, Service>  $services  layanan dalam satu kategori
-     * @return array<int, array{full: ?Service, pct: ?Service}>|null  null jika kategori tidak punya layanan "(1%)"
-     */
+
     public function pack(Collection $services): ?array
     {
         $sorted = $services->sortBy('id')->values();
@@ -38,7 +31,6 @@ class RegionPackager
             $target = null;
             $wanted = mb_strtolower($s->baseName());
 
-            // 1) cocokkan lewat nama; 2) kalau beda (mis. salah ketik) pakai layanan induk terdekat sebelumnya
             foreach ($regions as $i => $r) {
                 if ($r['pct'] === null && $r['full'] && mb_strtolower($r['full']->nama_layanan) === $wanted) {
                     $target = $i;

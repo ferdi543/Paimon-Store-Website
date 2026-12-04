@@ -6,9 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-/**
- * Model penjoki (booster) untuk melacak status ketersediaan: kosong, sibuk, atau offline.
- */
 class Booster extends Model
 {
     protected $fillable = [

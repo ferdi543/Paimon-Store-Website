@@ -7,9 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+
     public function up(): void
     {
         Schema::table('orders', function (Blueprint $table) {
@@ -17,7 +15,6 @@ return new class extends Migration
             $table->timestamp('queued_at')->nullable()->after('paid_at');
         });
 
-        // Map status lama 'proses' -> 'paid' sebelum enum diperbarui.
         DB::table('orders')
             ->where('status', 'proses')
             ->update([
@@ -25,7 +22,6 @@ return new class extends Migration
                 'paid_at' => DB::raw('COALESCE(paid_at, updated_at, created_at)'),
             ]);
 
-        // Backfill paid_at untuk pesanan lama yang sudah dikerjakan atau selesai.
         DB::table('orders')
             ->whereIn('status', ['dikerjakan', 'selesai'])
             ->whereNull('paid_at')
@@ -40,9 +36,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         DB::table('orders')

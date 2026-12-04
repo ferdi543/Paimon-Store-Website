@@ -8,13 +8,6 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-/**
- * Mengekspor foto layanan yang di-upload lewat panel admin (storage/app/public/services)
- * ke public/img/services (ikut git) dan menulis pemetaannya langsung ke dalam database/seeders/PaimonSeeder.php
- * (di antara penanda <service-images>), supaya komputer anggota lain mendapat foto yang sama lewat seeder.
- *
- * Jalankan SEKALI di komputer yang database-nya sudah berisi foto: php artisan services:export-images
- */
 class ExportServiceImages extends Command
 {
     protected $signature = 'services:export-images';
@@ -39,7 +32,6 @@ class ExportServiceImages extends Command
             $gambar = $row->gambar;
             $key = $row->nama_game.'|'.$row->kategori.'|'.$row->nama_layanan;
 
-            // Sudah berupa URL atau file bawaan proyek: cukup dicatat apa adanya.
             if (Str::startsWith($gambar, ['http://', 'https://', 'img/'])) {
                 $map[$key] = $gambar;
                 continue;

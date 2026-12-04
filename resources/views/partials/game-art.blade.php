@@ -1,11 +1,3 @@
-{{--
-  Gambar/ikon game. Parameter:
-    $game  : model Game
-    $base  : class dasar ('art' untuk kartu beranda, 'gicon' untuk header/ringkasan)
-    $style : (opsional) inline style
-  Jika game punya gambar -> tampil foto (blur di belakang + gambar utuh di depan).
-  Jika tidak -> kotak gradien + ikon Bootstrap Icons.
---}}
 @php
     $theme = $game->theme ?: 'gi';
 @endphp

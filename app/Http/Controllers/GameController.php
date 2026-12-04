@@ -7,9 +7,7 @@ use Illuminate\View\View;
 
 class GameController extends Controller
 {
-    /**
-     * Tampilkan halaman layanan & pemesanan untuk game tertentu.
-     */
+
     public function show(Game $game): View
     {
         $game->load([

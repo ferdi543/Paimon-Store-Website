@@ -10,7 +10,7 @@
 <div class="glass p-3 table-responsive"><table class="table align-middle mb-0"><thead><tr><th>ID</th><th>Game</th><th>Layanan</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
 @foreach($orders as $o)
 @php
-    $st = $o->effective_status; // unpaid | paid | antrian | dikerjakan | selesai | expired
+    $st = $o->effective_status;
     $first = $o->items->first();
 @endphp
 <tr>

@@ -1,16 +1,9 @@
 <?php
 
-/*
- | Konfigurasi toko. Dibaca di view lewat config('paimon.xxx').
- | Backend (OrderController@store) HARUS menghitung biaya dari daftar ini,
- | jangan mempercayai angka yang dikirim dari browser.
- */
 return [
     'whatsapp'         => '6281997852630',
     'payment_ttl_hours' => 3,
 
-    // Game (berdasarkan kolom theme) yang paketnya TIDAK menampilkan logo game saat memilih layanan.
-    // Foto yang diupload khusus per layanan lewat admin tetap tampil.
     'tanpa_logo_paket' => ['hsr', 'zzz'],
 
     'kategori' => [
@@ -29,7 +22,6 @@ return [
     'login_via' => ['HoYoverse (Email / Username)', 'Google', 'Facebook', 'Apple'],
     'servers'   => ['Asia', 'America', 'Europe', 'TW/HK/MO'],
 
-    // type: qr = e-money/QRIS, va = virtual account, store = gerai
     'payment_methods' => [
         'E-Money' => [
             ['name' => 'ShopeePay', 'fee' => 15,  'type' => 'qr'],

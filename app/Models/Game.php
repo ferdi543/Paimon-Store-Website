@@ -6,9 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-/**
- * Model game gacha yang dilayani di toko beserta daftar layanannya.
- */
 class Game extends Model
 {
     protected $fillable = [
@@ -31,9 +28,6 @@ class Game extends Model
         return $this->hasMany(Order::class);
     }
 
-    /**
-     * URL gambar game (mendukung URL eksternal maupun file lokal di storage/public).
-     */
     public function getGambarUrlAttribute(): ?string
     {
         if (! $this->gambar) {
@@ -44,7 +38,6 @@ class Game extends Model
             return $this->gambar;
         }
 
-        // File bawaan proyek di public/img (mis. img/games/xxx.webp); selain itu hasil upload di storage/public.
         return Str::startsWith($this->gambar, 'img/')
             ? asset($this->gambar)
             : asset('storage/'.$this->gambar);

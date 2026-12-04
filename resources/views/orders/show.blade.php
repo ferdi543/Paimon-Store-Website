@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $st    = $order->effective_status; // unpaid | paid | antrian | dikerjakan | selesai | expired
+    $st    = $order->effective_status;
     $money = fn ($n) => number_format($n, 0, ',', '.');
     $badge = fn ($t, $c) => '<span class="pg-b '.$c.'">'.$t.'</span>';
 
@@ -24,7 +24,6 @@
         ['bi-check2-circle', 'Transaksi Selesai', 'Transaksi telah berhasil dilakukan.'],
     ];
 
-    // detail metode pembayaran dari config (type: qr | va | store)
     $method = collect(config('paimon.payment_methods'))->flatten(1)->firstWhere('name', $order->metode_bayar) ?? ['type' => 'qr'];
     $digits = str_pad((string) $order->id, 11, '0', STR_PAD_LEFT);
 @endphp
@@ -45,12 +44,12 @@
 @endforeach
 </div>
 
-@if($st === 'dikerjakan' && $order->started_at)
-<div class="mt-4"><span class="pg-timer run"><i class="bi bi-stopwatch me-2"></i>Sudah dikerjakan&nbsp;<b id="pgRun" data-start="{{ $order->started_at->timestamp }}">{{ $order->elapsed_label }}</b></span>@if($order->total_estimasi_jam)<span class="muted small ms-3">Estimasi total {{ $order->total_estimasi_jam }} jam</span>@endif</div>
+@if($st === 'dikerjakan' && $order->booster_id && $order->started_at)
+<div class="mt-4"><span class="pg-timer run"><i class="bi bi-stopwatch me-2"></i>Sudah dikerjakan&nbsp;<b id="pgRun" data-start="{{ $order->started_at->timestamp }}" data-server="{{ now()->timestamp }}">{{ $order->elapsed_label }}</b></span>@if($order->total_estimasi_jam)<span class="muted small ms-3">Estimasi total {{ $order->total_estimasi_jam }} jam</span>@endif</div>
 @endif
 
 @if($st === 'unpaid')
-<div class="mt-4"><span class="pg-timer"><i class="bi bi-clock me-2"></i><span id="pgTimer" data-expire="{{ $order->expires_at->timestamp }}"></span></span></div>
+<div class="mt-4"><span class="pg-timer"><i class="bi bi-clock me-2"></i><span id="pgTimer" data-expire="{{ $order->expires_at->timestamp }}" data-server="{{ now()->timestamp }}"></span></span></div>
 @endif
 
 <div class="row g-4 mt-1">
@@ -112,27 +111,22 @@ function copy(t,btn){const ok=()=>{btn.innerHTML='<i class="bi bi-check2"></i>';
 if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,ok);else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();ok()}}
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copy(b.dataset.copy,b)));
 
-/* Hitung mundur batas bayar. Waktu kedaluwarsa dari server (data-expire, detik epoch). */
 const timer=document.getElementById('pgTimer');
-if(timer){const end=+timer.dataset.expire*1000;
-function tick(){const s=Math.floor((end-Date.now())/1000);if(s<=0){location.reload();return}
+if(timer){const end=+timer.dataset.expire*1000,off=(+timer.dataset.server*1000)-Date.now();
+function tick(){const s=Math.floor((end-(Date.now()+off))/1000);if(s<=0){location.reload();return}
 timer.textContent=Math.floor(s/3600)+' Jam  '+String(Math.floor(s%3600/60)).padStart(2,'0')+' Menit  '+String(s%60).padStart(2,'0')+' Detik'}
 tick();setInterval(tick,1000)}
 
-/* Lama pengerjaan berjalan (sejak admin menekan "Dikerjakan"). */
 const run=document.getElementById('pgRun');
-if(run){const st=+run.dataset.start*1000;
-function tickRun(){const s=Math.max(0,Math.floor((Date.now()-st)/1000));
+if(run){const st=+run.dataset.start*1000,off=(+run.dataset.server*1000)-Date.now();
+function tickRun(){const s=Math.max(0,Math.floor(((Date.now()+off)-st)/1000));
 run.textContent=Math.floor(s/3600)+' jam '+String(Math.floor(s%3600/60)).padStart(2,'0')+' menit '+String(s%60).padStart(2,'0')+' detik'}
 tickRun();setInterval(tickRun,1000)}
 
-/* QR code (hanya untuk e-money) */
 const qr=document.getElementById('qr');
 if(qr&&window.QRCode){new QRCode(qr,{text:qr.dataset.text,width:200,height:200,colorDark:'#000000',colorLight:'#ffffff'});
 document.getElementById('qrDl').addEventListener('click',e=>{const cv=qr.querySelector('canvas'),im=qr.querySelector('img'),a=document.createElement('a');a.href=cv?cv.toDataURL('image/png'):im.src;a.download=e.currentTarget.dataset.file;a.click()})}
 
-/* Muat ulang halaman tiap 30 detik selama pesanan belum selesai/kedaluwarsa,
-   supaya status yang diubah admin ikut terlihat. */
 @if(in_array($st, ['unpaid', 'paid', 'antrian', 'dikerjakan']))
 setTimeout(()=>location.reload(),30000);
 @endif

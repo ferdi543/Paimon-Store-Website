@@ -24,7 +24,6 @@ class WorkStatusBackendTest extends TestCase
         $game = Game::where('slug', 'genshin-impact')->firstOrFail();
         $service = $game->services()->firstOrFail();
 
-        // 1. Transaksi dibuat -> unpaid (E-Receipt belum bisa dibuat)
         $this->actingAs($customer)
             ->post(route('orders.store', $game->slug), [
                 'items' => [$service->id => 1],
@@ -48,7 +47,6 @@ class WorkStatusBackendTest extends TestCase
             ->assertRedirect(route('orders.show', $order->invoice))
             ->assertSessionHas('error');
 
-        // 2. Dibayar -> status 'paid' (E-Receipt langsung tersedia, worker belum jalan)
         $this->actingAs($admin)
             ->patch(route('admin.orders.update', $order->id), [
                 'status' => 'paid',
@@ -67,7 +65,6 @@ class WorkStatusBackendTest extends TestCase
             ->assertOk()
             ->assertSee($order->invoice);
 
-        // 3. Masuk antrian customer -> status 'antrian'
         $this->actingAs($admin)
             ->patch(route('admin.orders.update', $order->id), [
                 'status' => 'antrian',
@@ -90,7 +87,6 @@ class WorkStatusBackendTest extends TestCase
             ->assertJsonPath('queue.0.masked_account', 'tr***@gmail.com')
             ->assertJsonCount(0, 'active_jobs');
 
-        // 4. Masuk pengerjaan -> status 'dikerjakan' (worker sibuk + timer jam berjalan)
         Carbon::setTestNow(now());
 
         $this->actingAs($admin)
@@ -128,7 +124,6 @@ class WorkStatusBackendTest extends TestCase
         $feed->assertDontSee('traveler.rahasia@gmail.com');
         $feed->assertDontSee('supersecret123');
 
-        // 5. Pengerjaan selesai -> status 'selesai' (worker kembali kosong, E-Receipt tetap ada)
         $this->actingAs($admin)
             ->patch(route('admin.orders.update', $order->id), [
                 'status' => 'selesai',
@@ -219,7 +214,6 @@ class WorkStatusBackendTest extends TestCase
         $this->assertSame($worker4->id, $order->fresh()->booster_id);
         $this->assertSame('tr***d', $order->fresh()->masked_account);
 
-        // Jika dikembalikan ke 'antrian', worker dilepas & timer di-reset, paid_at tetap ada
         $this->actingAs($admin)
             ->patch(route('admin.orders.update', $order->id), [
                 'status' => 'antrian',
@@ -231,7 +225,6 @@ class WorkStatusBackendTest extends TestCase
         $this->assertNull($order->fresh()->started_at);
         $this->assertNotNull($order->fresh()->paid_at);
 
-        // Jika di-reset ke 'unpaid', paid_at dan receipt ikut hilang
         $this->actingAs($admin)
             ->patch(route('admin.orders.update', $order->id), [
                 'status' => 'unpaid',
@@ -240,5 +233,84 @@ class WorkStatusBackendTest extends TestCase
 
         $this->assertNull($order->fresh()->paid_at);
         $this->assertFalse($order->fresh()->has_receipt);
+    }
+
+    public function test_when_all_workers_are_busy_new_order_is_queued_with_warning_and_no_timer(): void
+    {
+        $this->seed(PaimonSeeder::class);
+
+        $this->assertSame('Asia/Jakarta', config('app.timezone'));
+
+        $admin = User::where('email', 'admin@paimon.test')->firstOrFail();
+        $customer = User::where('email', 'user@paimon.test')->firstOrFail();
+        $game = Game::where('slug', 'genshin-impact')->firstOrFail();
+
+        $orders = [];
+        for ($i = 1; $i <= 4; $i++) {
+            $orders[] = Order::create([
+                'invoice' => "PS-20261204-FULL{$i}",
+                'user_id' => $customer->id,
+                'game_id' => $game->id,
+                'login_via' => 'HoYoverse (Email / Username)',
+                'account_email' => "acc{$i}@example.com",
+                'account_password' => 'pass1234',
+                'server' => 'Asia',
+                'whatsapp' => '81234567890',
+                'metode_bayar' => 'QRIS',
+                'subtotal' => 50000,
+                'biaya' => 504,
+                'total' => 50504,
+                'total_estimasi_jam' => 24,
+                'status' => 'paid',
+                'paid_at' => now(),
+                'expires_at' => now()->addHours(3),
+            ]);
+        }
+
+        foreach ([0, 1, 2] as $idx) {
+            $this->actingAs($admin)
+                ->patch(route('admin.orders.update', $orders[$idx]->id), ['status' => 'dikerjakan'])
+                ->assertSessionHas('success');
+        }
+
+        $this->actingAs($admin)
+            ->get(route('admin.orders.index'))
+            ->assertOk()
+            ->assertSee('Penjoki sedang penuh!');
+
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.update', $orders[3]->id), ['status' => 'dikerjakan'])
+            ->assertRedirect()
+            ->assertSessionHas('warning');
+
+        $queuedOrder = $orders[3]->fresh();
+        $this->assertSame('antrian', $queuedOrder->status);
+        $this->assertNull($queuedOrder->booster_id);
+        $this->assertNull($queuedOrder->started_at);
+        $this->assertNull($queuedOrder->elapsed_seconds);
+
+        $this->getJson(route('status.feed'))
+            ->assertOk()
+            ->assertJsonPath('summary.is_all_busy', true)
+            ->assertJsonPath('summary.available_count', 0)
+            ->assertJsonPath('summary.queued_orders_count', 1)
+            ->assertJsonPath('summary.active_orders_count', 3);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.update', $orders[0]->id), ['status' => 'selesai'])
+            ->assertSessionHas('success');
+
+        Carbon::setTestNow($startMoment = now()->addMinutes(45));
+
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.update', $orders[3]->id), ['status' => 'dikerjakan'])
+            ->assertSessionHas('success');
+
+        $startedOrder = $orders[3]->fresh();
+        $this->assertSame('dikerjakan', $startedOrder->status);
+        $this->assertNotNull($startedOrder->booster_id);
+        $this->assertSame($startMoment->timestamp, $startedOrder->started_at->timestamp);
+
+        Carbon::setTestNow();
     }
 }

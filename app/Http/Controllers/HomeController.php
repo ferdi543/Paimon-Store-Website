@@ -8,9 +8,7 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    /**
-     * Halaman beranda toko beserta daftar game, harga terendah, dan ringkasan status worker.
-     */
+
     public function index(WorkProgressService $progress): View
     {
         $games = Game::withMin('services', 'harga')

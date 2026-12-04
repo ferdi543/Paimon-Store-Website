@@ -7,13 +7,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-/**
- * Data awal toko (3 game, 10 kategori, 120 layanan dari Google Sheets Price Normal) + 2 akun contoh + 3 penjoki.
- * Memakai DB::table agar tidak bergantung pada $fillable di model, dan hanya mengisi tabel yang masih kosong.
- * Jalankan: php artisan db:seed --class=PaimonSeeder
- *
- * PERINGATAN: password akun contoh ini hanya untuk development. Ganti sebelum dipakai sungguhan.
- */
 class PaimonSeeder extends Seeder
 {
     public function run(): void
@@ -48,7 +41,6 @@ class PaimonSeeder extends Seeder
             }
         }
 
-        // [game, kategori, nama_layanan, harga, estimasi_hari, estimasi_jam]
         $services = [
             ['Genshin Impact', 'Archon Quest', 'Traveler', 15000, 2, 48],
             ['Genshin Impact', 'Archon Quest', 'Mondstat', 8000, 2, 48],
@@ -176,11 +168,8 @@ class PaimonSeeder extends Seeder
             $gameId = DB::table('games')->pluck('id', 'nama_game');
             $validCategories = DB::table('categories')->pluck('nama')->flip();
 
-            // Peta foto layanan: "Game|Kategori|Nama layanan" => path di public/.
-            // Bagian antara penanda di bawah DITULIS OTOMATIS oleh: php artisan services:export-images
             $images = [
-                // <service-images>
-                // </service-images>
+
             ];
 
             foreach ($services as [$game, $kategori, $nama, $harga, $hari, $jam]) {
