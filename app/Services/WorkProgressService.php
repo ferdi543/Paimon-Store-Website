@@ -7,29 +7,32 @@ use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Mengelola transisi status pengerjaan order, ketersediaan worker (booster),
- * serta penyusunan snapshot status real-time dalam satuan jam.
+ * Mengelola transisi 5 status order (unpaid -> paid -> antrian -> dikerjakan -> selesai),
+ * ketersediaan worker (booster), serta snapshot status pengerjaan real-time dalam satuan jam.
  */
 class WorkProgressService
 {
     /**
-     * Ubah status pesanan sekaligus menyinkronkan penugasan & status ketersediaan worker.
+     * Ubah status pesanan sekaligus menyinkronkan timestamp tahap & status worker.
      */
     public function transitionStatus(Order $order, string $newStatus, ?int $boosterId = null): Order
     {
         return DB::transaction(function () use ($order, $newStatus, $boosterId) {
             $previousBoosterId = $order->booster_id;
+            $now = now();
 
-            if ($newStatus === 'proses') {
+            if ($newStatus === 'dikerjakan') {
                 $booster = $this->resolveBoosterForOrder($order, $boosterId);
-                $startedAt = $order->started_at ?? now();
+                $startedAt = $order->started_at ?? $now;
                 $estimatedFinishAt = $order->total_estimasi_jam > 0
                     ? $startedAt->copy()->addHours($order->total_estimasi_jam)
                     : null;
 
                 $order->update([
-                    'status' => 'proses',
+                    'status' => 'dikerjakan',
                     'booster_id' => $booster?->id,
+                    'paid_at' => $order->paid_at ?? $now,
+                    'queued_at' => $order->queued_at ?? $now,
                     'started_at' => $startedAt,
                     'estimated_finish_at' => $estimatedFinishAt,
                     'completed_at' => null,
@@ -45,7 +48,36 @@ class WorkProgressService
             } elseif ($newStatus === 'selesai') {
                 $order->update([
                     'status' => 'selesai',
-                    'completed_at' => now(),
+                    'paid_at' => $order->paid_at ?? $now,
+                    'completed_at' => $now,
+                ]);
+
+                if ($previousBoosterId) {
+                    $this->releaseBoosterIfIdle($previousBoosterId, $order->id);
+                }
+            } elseif ($newStatus === 'antrian') {
+                $order->update([
+                    'status' => 'antrian',
+                    'booster_id' => null,
+                    'paid_at' => $order->paid_at ?? $now,
+                    'queued_at' => $order->queued_at ?? $now,
+                    'started_at' => null,
+                    'estimated_finish_at' => null,
+                    'completed_at' => null,
+                ]);
+
+                if ($previousBoosterId) {
+                    $this->releaseBoosterIfIdle($previousBoosterId, $order->id);
+                }
+            } elseif ($newStatus === 'paid') {
+                $order->update([
+                    'status' => 'paid',
+                    'booster_id' => null,
+                    'paid_at' => $order->paid_at ?? $now,
+                    'queued_at' => null,
+                    'started_at' => null,
+                    'estimated_finish_at' => null,
+                    'completed_at' => null,
                 ]);
 
                 if ($previousBoosterId) {
@@ -55,6 +87,8 @@ class WorkProgressService
                 $order->update([
                     'status' => 'unpaid',
                     'booster_id' => null,
+                    'paid_at' => null,
+                    'queued_at' => null,
                     'started_at' => null,
                     'estimated_finish_at' => null,
                     'completed_at' => null,
@@ -70,7 +104,7 @@ class WorkProgressService
     }
 
     /**
-     * Susun snapshot lengkap status pengerjaan aktif & ketersediaan worker untuk tab Status Pengerjaan.
+     * Susun snapshot lengkap pengerjaan aktif, antrian customer, & ketersediaan worker.
      *
      * @return array<string, mixed>
      */
@@ -79,10 +113,18 @@ class WorkProgressService
         $now = now();
 
         $activeOrders = Order::with(['game', 'booster', 'items.service'])
-            ->where('status', 'proses')
+            ->where('status', 'dikerjakan')
             ->orderBy('started_at')
             ->orderBy('id')
             ->get();
+
+        $queuedOrders = Order::with(['game', 'items.service'])
+            ->where('status', 'antrian')
+            ->orderBy('queued_at')
+            ->orderBy('id')
+            ->get();
+
+        $paidOrdersCount = Order::where('status', 'paid')->count();
 
         $boosters = Booster::with(['activeOrder.game', 'activeOrder.items.service'])
             ->orderBy('id')
@@ -99,6 +141,22 @@ class WorkProgressService
         };
 
         $activeJobs = $activeOrders->map(fn (Order $order) => $this->formatActiveJob($order))->values()->all();
+        $queue = $queuedOrders->map(fn (Order $order, int $index) => [
+            'position' => $index + 1,
+            'invoice' => $order->invoice,
+            'masked_account' => $order->masked_account,
+            'server' => $order->server,
+            'game' => [
+                'id' => $order->game->id,
+                'nama_game' => $order->game->nama_game,
+                'slug' => $order->game->slug,
+                'theme' => $order->game->theme,
+            ],
+            'categories' => $order->categories_summary,
+            'total_estimasi_jam' => $order->total_estimasi_jam,
+            'queued_at' => $order->queued_at?->toIso8601String(),
+            'queued_at_formatted' => $order->queued_at?->format('d M Y, H:i'),
+        ])->values()->all();
 
         $workers = $boosters->map(function (Booster $booster) {
             $active = $booster->activeOrder;
@@ -121,11 +179,14 @@ class WorkProgressService
                 'busy_count' => $busyCount,
                 'offline_count' => $offlineCount,
                 'active_orders_count' => $activeOrders->count(),
+                'queued_orders_count' => $queuedOrders->count(),
+                'paid_orders_count' => $paidOrdersCount,
                 'is_all_busy' => $availableCount === 0 && $busyCount > 0,
                 'queue_status' => $queueStatus,
             ],
             'workers' => $workers,
             'active_jobs' => $activeJobs,
+            'queue' => $queue,
         ];
     }
 
@@ -190,7 +251,7 @@ class WorkProgressService
     {
         $stillBusy = Order::where('booster_id', $boosterId)
             ->where('id', '!=', $excludeOrderId)
-            ->where('status', 'proses')
+            ->where('status', 'dikerjakan')
             ->exists();
 
         if (! $stillBusy) {

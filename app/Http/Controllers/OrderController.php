@@ -130,11 +130,18 @@ class OrderController extends Controller
     }
 
     /**
-     * Halaman E-Receipt transaksi.
+     * Halaman E-Receipt transaksi (tersedia sejak pembayaran berhasil).
      */
-    public function receipt(Request $request, Order $order): View
+    public function receipt(Request $request, Order $order): View|RedirectResponse
     {
         $this->authorizeOrder($request, $order);
+
+        if (! $order->has_receipt) {
+            return redirect()
+                ->route('orders.show', $order->invoice)
+                ->with('error', 'E-Receipt baru tersedia setelah pembayaran berhasil.');
+        }
+
         $order->load(['game', 'items']);
 
         return view('orders.receipt', compact('order'));

@@ -28,6 +28,8 @@ class Order extends Model
         'total',
         'total_estimasi_jam',
         'status',
+        'paid_at',
+        'queued_at',
         'expires_at',
         'started_at',
         'estimated_finish_at',
@@ -46,6 +48,8 @@ class Order extends Model
             'biaya' => 'integer',
             'total' => 'integer',
             'total_estimasi_jam' => 'integer',
+            'paid_at' => 'datetime',
+            'queued_at' => 'datetime',
             'expires_at' => 'datetime',
             'started_at' => 'datetime',
             'estimated_finish_at' => 'datetime',
@@ -74,7 +78,7 @@ class Order extends Model
     }
 
     /**
-     * Status efektif pesanan untuk tampilan customer/admin (unpaid | proses | selesai | expired).
+     * Status efektif pesanan untuk tampilan customer/admin (unpaid | paid | antrian | dikerjakan | selesai | expired).
      */
     public function getEffectiveStatusAttribute(): string
     {
@@ -86,11 +90,33 @@ class Order extends Model
     }
 
     /**
-     * Sisa estimasi waktu pengerjaan dalam satuan jam saat pesanan sedang diproses.
+     * Apakah pembayaran pesanan sudah berhasil (mulai dari status paid ke atas).
+     */
+    public function isPaid(): bool
+    {
+        return $this->paid_at !== null
+            || in_array($this->status, ['paid', 'antrian', 'dikerjakan', 'selesai'], true);
+    }
+
+    public function getIsPaidAttribute(): bool
+    {
+        return $this->isPaid();
+    }
+
+    /**
+     * E-Receipt sudah bisa dibuat dan diunduh begitu pembayaran selesai.
+     */
+    public function getHasReceiptAttribute(): bool
+    {
+        return $this->isPaid();
+    }
+
+    /**
+     * Sisa estimasi waktu pengerjaan dalam satuan jam saat pesanan sedang dikerjakan.
      */
     public function getRemainingHoursAttribute(): ?int
     {
-        if ($this->status !== 'proses' || ! $this->estimated_finish_at) {
+        if ($this->status !== 'dikerjakan' || ! $this->estimated_finish_at) {
             return null;
         }
 
@@ -104,7 +130,7 @@ class Order extends Model
      */
     public function getElapsedSecondsAttribute(): ?int
     {
-        if ($this->status !== 'proses' || ! $this->started_at) {
+        if ($this->status !== 'dikerjakan' || ! $this->started_at) {
             return null;
         }
 

@@ -17,7 +17,7 @@ class DashboardController extends Controller
     {
         $totalGames = Game::count();
         $totalServices = Service::count();
-        $activeOrders = Order::where('status', 'proses')
+        $activeOrders = Order::whereIn('status', ['paid', 'antrian', 'dikerjakan'])
             ->orWhere(fn ($query) => $query
                 ->where('status', 'unpaid')
                 ->where('expires_at', '>', now()))

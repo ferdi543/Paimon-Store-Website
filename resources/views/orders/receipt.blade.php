@@ -4,7 +4,14 @@
 
 @section('content')
 @php
-    $badge = ['expired' => ['Kedaluwarsa', 'bg-secondary'], 'proses' => ['Proses', 'b-proses'], 'selesai' => ['Selesai', 'b-selesai'], 'unpaid' => ['Pending', 'b-pending']][$order->effective_status];
+    $badge = [
+        'expired' => ['Kedaluwarsa', 'bg-secondary'],
+        'unpaid' => ['Pending', 'b-pending'],
+        'paid' => ['Pembayaran Berhasil', 'b-selesai'],
+        'antrian' => ['Dalam Antrian', 'b-proses'],
+        'dikerjakan' => ['Dikerjakan', 'b-proses'],
+        'selesai' => ['Selesai', 'b-selesai'],
+    ][$order->effective_status] ?? ['Lunas', 'b-selesai'];
 @endphp
 <main class="container" style="padding:7rem 0 3rem;max-width:560px"><div class="glass p-4 p-md-5">
 <div class="text-center mb-4"><div class="brand fs-4 gold">PAIMON STORE</div><small class="muted">E-Receipt</small></div>

@@ -77,8 +77,8 @@ class BoosterController extends Controller
      */
     public function destroy(Request $request, Booster $booster): RedirectResponse|JsonResponse
     {
-        if ($booster->orders()->where('status', 'proses')->exists()) {
-            $message = "Worker \"{$booster->nama}\" masih memiliki pesanan yang sedang diproses.";
+        if ($booster->orders()->where('status', 'dikerjakan')->exists()) {
+            $message = "Worker \"{$booster->nama}\" masih memiliki pesanan yang sedang dikerjakan.";
 
             return $request->expectsJson()
                 ? response()->json(['message' => $message], 422)

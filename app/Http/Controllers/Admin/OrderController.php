@@ -42,7 +42,7 @@ class OrderController extends Controller
     public function update(Request $request, Order $order, WorkProgressService $progress): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => ['required', 'string', Rule::in(['unpaid', 'proses', 'selesai'])],
+            'status' => ['required', 'string', Rule::in(['unpaid', 'paid', 'antrian', 'dikerjakan', 'selesai'])],
             'booster_id' => ['nullable', 'integer', 'exists:boosters,id'],
         ]);
 

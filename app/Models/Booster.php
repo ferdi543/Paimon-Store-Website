@@ -25,7 +25,7 @@ class Booster extends Model
     public function activeOrder(): HasOne
     {
         return $this->hasOne(Order::class)
-            ->where('status', 'proses')
+            ->where('status', 'dikerjakan')
             ->latestOfMany();
     }
 

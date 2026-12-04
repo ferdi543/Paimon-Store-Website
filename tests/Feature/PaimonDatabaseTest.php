@@ -69,7 +69,7 @@ class PaimonDatabaseTest extends TestCase
             'biaya' => 504,
             'total' => $service->harga + 504,
             'total_estimasi_jam' => $service->estimasi_jam,
-            'status' => 'proses',
+            'status' => 'dikerjakan',
             'expires_at' => now()->addHours(3),
             'started_at' => now(),
             'estimated_finish_at' => now()->addHours($service->estimasi_jam),
@@ -86,7 +86,7 @@ class PaimonDatabaseTest extends TestCase
 
         $order->refresh();
 
-        $this->assertSame('proses', $order->effective_status);
+        $this->assertSame('dikerjakan', $order->effective_status);
         $this->assertSame($service->estimasi_jam, $order->remaining_hours);
         $this->assertTrue($booster->fresh()->isBusy());
         $this->assertSame($order->id, $booster->activeOrder->id);

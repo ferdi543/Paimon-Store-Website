@@ -15,7 +15,7 @@ class WorkStatusBackendTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_order_process_assigns_worker_tracks_hourly_progress_and_releases_on_finish(): void
+    public function test_full_five_stage_order_lifecycle_queue_receipt_and_hourly_timer(): void
     {
         $this->seed(PaimonSeeder::class);
 
@@ -24,6 +24,7 @@ class WorkStatusBackendTest extends TestCase
         $game = Game::where('slug', 'genshin-impact')->firstOrFail();
         $service = $game->services()->firstOrFail();
 
+        // 1. Transaksi dibuat -> unpaid (E-Receipt belum bisa dibuat)
         $this->actingAs($customer)
             ->post(route('orders.store', $game->slug), [
                 'items' => [$service->id => 1],
@@ -37,13 +38,64 @@ class WorkStatusBackendTest extends TestCase
             ->assertRedirect();
 
         $order = Order::firstOrFail();
+        $this->assertSame('unpaid', $order->status);
+        $this->assertFalse($order->isPaid());
+        $this->assertFalse($order->has_receipt);
         $this->assertSame($service->kategori, $order->items->first()->kategori);
 
+        $this->actingAs($customer)
+            ->get(route('orders.receipt', $order->invoice))
+            ->assertRedirect(route('orders.show', $order->invoice))
+            ->assertSessionHas('error');
+
+        // 2. Dibayar -> status 'paid' (E-Receipt langsung tersedia, worker belum jalan)
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.update', $order->id), [
+                'status' => 'paid',
+            ])
+            ->assertRedirect();
+
+        $order->refresh();
+        $this->assertSame('paid', $order->status);
+        $this->assertNotNull($order->paid_at);
+        $this->assertTrue($order->has_receipt);
+        $this->assertNull($order->booster_id);
+        $this->assertNull($order->started_at);
+
+        $this->actingAs($customer)
+            ->get(route('orders.receipt', $order->invoice))
+            ->assertOk()
+            ->assertSee($order->invoice);
+
+        // 3. Masuk antrian customer -> status 'antrian'
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.update', $order->id), [
+                'status' => 'antrian',
+            ])
+            ->assertRedirect();
+
+        $order->refresh();
+        $this->assertSame('antrian', $order->status);
+        $this->assertNotNull($order->queued_at);
+        $this->assertNull($order->booster_id);
+
+        $this->getJson(route('status.feed'))
+            ->assertOk()
+            ->assertJsonPath('summary.available_count', 3)
+            ->assertJsonPath('summary.busy_count', 0)
+            ->assertJsonPath('summary.queued_orders_count', 1)
+            ->assertJsonPath('summary.active_orders_count', 0)
+            ->assertJsonPath('queue.0.invoice', $order->invoice)
+            ->assertJsonPath('queue.0.position', 1)
+            ->assertJsonPath('queue.0.masked_account', 'tr***@gmail.com')
+            ->assertJsonCount(0, 'active_jobs');
+
+        // 4. Masuk pengerjaan -> status 'dikerjakan' (worker sibuk + timer jam berjalan)
         Carbon::setTestNow(now());
 
         $this->actingAs($admin)
             ->patch(route('admin.orders.update', $order->id), [
-                'status' => 'proses',
+                'status' => 'dikerjakan',
             ])
             ->assertRedirect();
 
@@ -62,6 +114,7 @@ class WorkStatusBackendTest extends TestCase
             ->assertJsonPath('summary.total_workers', 3)
             ->assertJsonPath('summary.available_count', 2)
             ->assertJsonPath('summary.busy_count', 1)
+            ->assertJsonPath('summary.queued_orders_count', 0)
             ->assertJsonPath('summary.active_orders_count', 1)
             ->assertJsonPath('summary.queue_status', 'kosong')
             ->assertJsonPath('active_jobs.0.invoice', $order->invoice)
@@ -75,10 +128,7 @@ class WorkStatusBackendTest extends TestCase
         $feed->assertDontSee('traveler.rahasia@gmail.com');
         $feed->assertDontSee('supersecret123');
 
-        $this->getJson(route('status.index'))
-            ->assertOk()
-            ->assertJsonPath('active_jobs.0.invoice', $order->invoice);
-
+        // 5. Pengerjaan selesai -> status 'selesai' (worker kembali kosong, E-Receipt tetap ada)
         $this->actingAs($admin)
             ->patch(route('admin.orders.update', $order->id), [
                 'status' => 'selesai',
@@ -87,6 +137,10 @@ class WorkStatusBackendTest extends TestCase
 
         $this->assertSame('kosong', $assignedBooster->fresh()->status);
         $this->assertNotNull($order->fresh()->completed_at);
+
+        $this->actingAs($customer)
+            ->get(route('orders.receipt', $order->invoice))
+            ->assertOk();
 
         $this->getJson(route('status.feed'))
             ->assertOk()
@@ -97,7 +151,7 @@ class WorkStatusBackendTest extends TestCase
         Carbon::setTestNow();
     }
 
-    public function test_admin_can_reassign_worker_and_manage_boosters(): void
+    public function test_admin_can_reassign_worker_release_on_downgrade_and_manage_boosters(): void
     {
         $this->seed(PaimonSeeder::class);
 
@@ -134,13 +188,15 @@ class WorkStatusBackendTest extends TestCase
             'biaya' => 504,
             'total' => $service->harga + 504,
             'total_estimasi_jam' => 48,
-            'status' => 'unpaid',
+            'status' => 'antrian',
+            'paid_at' => now(),
+            'queued_at' => now(),
             'expires_at' => now()->addHours(3),
         ]);
 
         $this->actingAs($admin)
             ->patch(route('admin.orders.update', $order->id), [
-                'status' => 'proses',
+                'status' => 'dikerjakan',
                 'booster_id' => $worker1->id,
             ])
             ->assertRedirect();
@@ -153,7 +209,7 @@ class WorkStatusBackendTest extends TestCase
 
         $this->actingAs($admin)
             ->patch(route('admin.orders.update', $order->id), [
-                'status' => 'proses',
+                'status' => 'dikerjakan',
                 'booster_id' => $worker4->id,
             ])
             ->assertRedirect();
@@ -162,5 +218,27 @@ class WorkStatusBackendTest extends TestCase
         $this->assertSame('sibuk', $worker4->fresh()->status);
         $this->assertSame($worker4->id, $order->fresh()->booster_id);
         $this->assertSame('tr***d', $order->fresh()->masked_account);
+
+        // Jika dikembalikan ke 'antrian', worker dilepas & timer di-reset, paid_at tetap ada
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.update', $order->id), [
+                'status' => 'antrian',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('kosong', $worker4->fresh()->status);
+        $this->assertNull($order->fresh()->booster_id);
+        $this->assertNull($order->fresh()->started_at);
+        $this->assertNotNull($order->fresh()->paid_at);
+
+        // Jika di-reset ke 'unpaid', paid_at dan receipt ikut hilang
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.update', $order->id), [
+                'status' => 'unpaid',
+            ])
+            ->assertRedirect();
+
+        $this->assertNull($order->fresh()->paid_at);
+        $this->assertFalse($order->fresh()->has_receipt);
     }
 }
