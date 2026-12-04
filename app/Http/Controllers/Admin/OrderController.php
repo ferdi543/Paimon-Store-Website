@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booster;
 use App\Models\Order;
+use App\Services\WorkProgressService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -18,7 +20,7 @@ class OrderController extends Controller
     {
         $search = trim((string) $request->query('q', ''));
 
-        $orders = Order::with(['user', 'game', 'items'])
+        $orders = Order::with(['user', 'game', 'booster', 'items'])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($sub) use ($search) {
                     $sub->where('invoice', 'like', "%{$search}%")
@@ -29,37 +31,23 @@ class OrderController extends Controller
             ->latest()
             ->get();
 
-        return view('admin.orders.index', compact('orders'));
+        $boosters = Booster::orderBy('id')->get();
+
+        return view('admin.orders.index', compact('orders', 'boosters'));
     }
 
     /**
-     * Ubah status pesanan dan sinkronkan timestamp pengerjaan dalam satuan jam.
+     * Ubah status pesanan, penugasan worker, dan timestamp pengerjaan dalam satuan jam.
      */
-    public function update(Request $request, Order $order): RedirectResponse
+    public function update(Request $request, Order $order, WorkProgressService $progress): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', 'string', Rule::in(['unpaid', 'proses', 'selesai'])],
+            'booster_id' => ['nullable', 'integer', 'exists:boosters,id'],
         ]);
 
-        $status = $validated['status'];
-        $updates = ['status' => $status];
-
-        if ($status === 'proses') {
-            $startedAt = $order->started_at ?? now();
-            $updates['started_at'] = $startedAt;
-            $updates['estimated_finish_at'] = $order->total_estimasi_jam > 0
-                ? $startedAt->copy()->addHours($order->total_estimasi_jam)
-                : null;
-            $updates['completed_at'] = null;
-        } elseif ($status === 'selesai') {
-            $updates['completed_at'] = now();
-        } else {
-            $updates['started_at'] = null;
-            $updates['estimated_finish_at'] = null;
-            $updates['completed_at'] = null;
-        }
-
-        $order->update($updates);
+        $boosterId = isset($validated['booster_id']) ? (int) $validated['booster_id'] : null;
+        $progress->transitionStatus($order, $validated['status'], $boosterId);
 
         return back()->with('success', "Status pesanan {$order->invoice} diperbarui.");
     }

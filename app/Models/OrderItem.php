@@ -13,6 +13,7 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'service_id',
+        'kategori',
         'nama_layanan',
         'harga',
         'estimasi_jam',
@@ -36,5 +37,10 @@ class OrderItem extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    public function getCategoryNameAttribute(): ?string
+    {
+        return $this->kategori ?: $this->service?->kategori;
     }
 }

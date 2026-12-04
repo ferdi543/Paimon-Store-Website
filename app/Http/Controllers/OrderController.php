@@ -73,6 +73,7 @@ class OrderController extends Controller
 
             $lineItems[] = [
                 'service_id' => $service->id,
+                'kategori' => $service->kategori,
                 'nama_layanan' => $service->nama_layanan,
                 'harga' => $service->harga,
                 'estimasi_jam' => $service->estimasi_jam,

@@ -94,8 +94,85 @@ class Order extends Model
             return null;
         }
 
-        $minutesLeft = now()->diffInMinutes($this->estimated_finish_at, false);
+        $secondsLeft = $this->estimated_finish_at->timestamp - now()->timestamp;
 
-        return max(0, (int) ceil($minutesLeft / 60));
+        return max(0, (int) ceil($secondsLeft / 3600));
+    }
+
+    /**
+     * Total detik yang sudah berjalan sejak pesanan mulai dikerjakan.
+     */
+    public function getElapsedSecondsAttribute(): ?int
+    {
+        if ($this->status !== 'proses' || ! $this->started_at) {
+            return null;
+        }
+
+        return max(0, now()->timestamp - $this->started_at->timestamp);
+    }
+
+    /**
+     * Total jam berjalan (desimal 2 angka) sejak pengerjaan dimulai.
+     */
+    public function getElapsedHoursAttribute(): ?float
+    {
+        $seconds = $this->elapsed_seconds;
+
+        return $seconds === null ? null : round($seconds / 3600, 2);
+    }
+
+    /**
+     * Label durasi berjalan yang ramah dibaca, mis. "2 jam 15 menit".
+     */
+    public function getElapsedLabelAttribute(): ?string
+    {
+        $seconds = $this->elapsed_seconds;
+        if ($seconds === null) {
+            return null;
+        }
+
+        $hours = intdiv($seconds, 3600);
+        $minutes = intdiv($seconds % 3600, 60);
+
+        return "{$hours} jam {$minutes} menit";
+    }
+
+    /**
+     * Daftar kategori joki unik pada pesanan ini.
+     *
+     * @return list<string>
+     */
+    public function getCategoriesSummaryAttribute(): array
+    {
+        return $this->items
+            ->map(fn (OrderItem $item) => $item->category_name)
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Masking akun game agar identitas akun tampil aman di tab status pengerjaan publik.
+     */
+    public function getMaskedAccountAttribute(): string
+    {
+        $raw = trim((string) $this->account_email);
+        if ($raw === '') {
+            return 'Akun ***';
+        }
+
+        if (str_contains($raw, '@')) {
+            [$local, $domain] = explode('@', $raw, 2);
+            $prefix = mb_substr($local, 0, min(2, mb_strlen($local)));
+
+            return "{$prefix}***@{$domain}";
+        }
+
+        if (mb_strlen($raw) <= 3) {
+            return str_repeat('*', mb_strlen($raw));
+        }
+
+        return mb_substr($raw, 0, 2).'***'.mb_substr($raw, -1);
     }
 }
