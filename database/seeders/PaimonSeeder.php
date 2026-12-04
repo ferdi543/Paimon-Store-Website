@@ -66,7 +66,7 @@ class PaimonSeeder extends Seeder
             ['Genshin Impact', 'Event', 'Main Event Patch (Quest)', 15000, 2, 48],
             ['Genshin Impact', 'Event', 'Side Event Patch', 15000, 2, 48],
             ['Genshin Impact', 'Explore (Main World)', 'Mondstat', 100000, 2, 48],
-            ['Genshin Impact', 'Explore (Main World)', 'Monsdtat (1%)', 750, 2, 48],
+            ['Genshin Impact', 'Explore (Main World)', 'Mondstat (1%)', 750, 2, 48],
             ['Genshin Impact', 'Explore (Main World)', 'Liyue', 150000, 2, 48],
             ['Genshin Impact', 'Explore (Main World)', 'Liyue (1%)', 1250, 2, 48],
             ['Genshin Impact', 'Explore (Main World)', 'Inazuma', 200000, 2, 48],

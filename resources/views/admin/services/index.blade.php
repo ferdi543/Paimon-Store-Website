@@ -42,7 +42,7 @@
 @foreach($items as $s)
 <article class="sv-card k-{{ Str::slug($s->kategori) }}">
 <div class="sv-top"><span class="sv-kat"><i class="kdot"></i>{{ $s->kategori }}</span><span class="sv-est"><i class="bi bi-clock"></i>{{ $s->estimasi_hari }} hari</span></div>
-<h6>{{ $s->nama_layanan }}</h6>
+<div class="sv-name">@if($s->gambar_url)<img class="sv-img" src="{{ $s->gambar_url }}" alt="">@endif<h6>{{ $s->nama_layanan }}</h6></div>
 <div class="sv-bottom"><b>Rp {{ number_format($s->harga, 0, ',', '.') }}</b>
 <div class="text-nowrap"><button type="button" class="btn btn-gold btn-sm" data-bs-toggle="modal" data-bs-target="#sm" data-id="{{ $s->id }}" data-game_id="{{ $s->game_id }}" data-kategori="{{ $s->kategori }}" data-nama_layanan="{{ $s->nama_layanan }}" data-harga="{{ $s->harga }}" data-estimasi_hari="{{ $s->estimasi_hari }}"><i class="bi bi-pencil me-1"></i>Edit</button>
 <form action="{{ route('admin.services.destroy', $s->id) }}" method="POST" class="d-inline">@csrf @method('DELETE')<button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Hapus {{ $s->nama_layanan }}" onclick="return confirm('Hapus layanan ini?')"><i class="bi bi-trash"></i></button></form></div></div>
@@ -71,7 +71,7 @@
 </ul>
 <div class="tab-content">
 <div class="tab-pane fade show active" id="paneLayanan" role="tabpanel">
-<form action="{{ route('admin.services.store') }}" method="POST">
+<form action="{{ route('admin.services.store') }}" method="POST" enctype="multipart/form-data">
 @csrf
 <input type="hidden" name="_method" value="PUT" disabled>
 <input type="hidden" name="_edit_id" value="{{ old('_edit_id') }}">
@@ -80,6 +80,7 @@
 <div class="mb-3"><label class="form-label" for="nama_layanan">Nama Layanan</label><input id="nama_layanan" name="nama_layanan" value="{{ old('nama_layanan') }}" class="form-control @error('nama_layanan') is-invalid @enderror">@error('nama_layanan')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
 <div class="row g-3 mb-3"><div class="col"><label class="form-label" for="harga">Harga</label><input id="harga" type="number" min="0" name="harga" value="{{ old('harga') }}" class="form-control @error('harga') is-invalid @enderror">@error('harga')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
 <div class="col"><label class="form-label" for="estimasi_hari">Estimasi (hari)</label><input id="estimasi_hari" type="number" min="1" name="estimasi_hari" value="{{ old('estimasi_hari') }}" class="form-control @error('estimasi_hari') is-invalid @enderror">@error('estimasi_hari')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div></div>
+<div class="mb-3"><label class="form-label" for="gambar">Foto (opsional)</label><input id="gambar" type="file" name="gambar" accept="image/*" class="form-control @error('gambar') is-invalid @enderror"><div class="muted small mt-1">Mis. foto region/paket. Saat edit, kosongkan jika foto tidak diganti. Tanpa foto, dipakai gambar game.</div>@error('gambar')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
 <div class="d-flex justify-content-end"><button type="submit" class="btn btn-cta">Simpan Layanan</button></div>
 </form>
 </div>

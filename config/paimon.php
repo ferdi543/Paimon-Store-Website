@@ -9,6 +9,10 @@ return [
     'whatsapp'         => '6281997852630',
     'payment_ttl_hours' => 3,
 
+    // Game (berdasarkan kolom theme) yang paketnya TIDAK menampilkan logo game saat memilih layanan.
+    // Foto yang diupload khusus per layanan lewat admin tetap tampil.
+    'tanpa_logo_paket' => ['hsr', 'zzz'],
+
     'kategori' => [
         'Archon Quest',
         'Story',

@@ -8,6 +8,8 @@ use App\Models\Game;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -44,6 +46,7 @@ class ServiceController extends Controller
         $validated = $this->validateService($request);
         $validated['estimasi_jam'] ??= $validated['estimasi_hari'] * 24;
         $validated['is_active'] = true;
+        $validated = $this->withImage($request, $validated);
 
         Service::create($validated);
 
@@ -58,6 +61,8 @@ class ServiceController extends Controller
         $validated = $this->validateService($request);
         $validated['estimasi_jam'] ??= $validated['estimasi_hari'] * 24;
 
+        $validated = $this->withImage($request, $validated, $service);
+
         $service->update($validated);
 
         return back()->with('success', 'Layanan pricelist berhasil diperbarui.');
@@ -68,6 +73,7 @@ class ServiceController extends Controller
      */
     public function destroy(Service $service): RedirectResponse
     {
+        $this->deleteLocalImage($service->gambar);
         $service->delete();
 
         return back()->with('success', 'Layanan pricelist berhasil dihapus.');
@@ -82,6 +88,31 @@ class ServiceController extends Controller
             'harga' => ['required', 'integer', 'min:0'],
             'estimasi_hari' => ['required', 'integer', 'min:1', 'max:365'],
             'estimasi_jam' => ['nullable', 'integer', 'min:1', 'max:8760'],
+            'gambar' => ['nullable', 'image', 'max:2048'],
         ]);
+    }
+
+    /**
+     * Simpan foto upload (jika ada) dan buang foto lama; tanpa upload, foto lama dibiarkan.
+     */
+    private function withImage(Request $request, array $validated, ?Service $service = null): array
+    {
+        if ($request->hasFile('gambar')) {
+            if ($service) {
+                $this->deleteLocalImage($service->gambar);
+            }
+            $validated['gambar'] = $request->file('gambar')->store('services', 'public');
+        } else {
+            unset($validated['gambar']);
+        }
+
+        return $validated;
+    }
+
+    private function deleteLocalImage(?string $path): void
+    {
+        if ($path && ! Str::startsWith($path, ['http://', 'https://', 'img/'])) {
+            Storage::disk('public')->delete($path);
+        }
     }
 }

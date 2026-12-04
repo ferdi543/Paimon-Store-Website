@@ -215,3 +215,6 @@ body.adm .cat-edit .kdot{flex:none}
 body.adm .cat-edit .form-control{background:transparent;border-color:transparent;padding:.25rem .45rem;font-weight:600;min-width:0}
 body.adm .cat-edit .form-control:focus{background:rgba(255,255,255,.06);border-color:var(--cy)}
 body.adm .cat-cnt{padding:.1rem .45rem;border-radius:999px;background:rgba(255,255,255,.08);color:#93a7c7;font-size:.74rem;font-weight:700;flex:none}
+
+body.adm .sv-name{display:flex;align-items:center;gap:.7rem;flex:1}
+body.adm .sv-img{width:42px;height:42px;border-radius:.6rem;object-fit:cover;flex:none}

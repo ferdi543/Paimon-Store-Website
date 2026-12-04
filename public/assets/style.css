@@ -260,3 +260,51 @@ footer .fb{font-size:1.2rem;font-weight:800;color:#fff}
 .side button.slink:hover{background:rgba(139,220,255,.12);color:var(--cy)}
 
 
+
+/* ===== Pilih Paket: tab kategori + kartu rapi ===== */
+.ptabs{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.ptab{display:inline-flex;align-items:center;gap:.45rem;padding:.55rem 1.1rem;border-radius:.8rem;border:1px solid var(--line);background:var(--glass);color:#c9d7ee;font-weight:600;font-size:.88rem;transition:background .15s,border-color .15s,color .15s}
+.ptab:hover{border-color:rgba(139,220,255,.5);color:#fff}
+.ptab.active{background:var(--cy);border-color:var(--cy);color:#06142e;box-shadow:0 6px 18px rgba(139,220,255,.25)}
+.ptab .pc{display:none;font-style:normal;font-size:.72rem;font-weight:800;min-width:1.25rem;text-align:center;padding:.05rem .4rem;border-radius:999px;background:var(--cy);color:#06142e}
+.ptab.active .pc{background:#06142e;color:var(--cy)}
+.ppane{display:none}.ppane.show{display:block}
+.nom.pkg .in{display:flex;flex-direction:column;justify-content:space-between;gap:.7rem;min-height:104px;padding:.9rem 1rem .7rem;border-radius:1rem;transition:transform .15s,border-color .15s,background .15s}
+.pk-top{display:flex;align-items:center;gap:.8rem}
+.pk-top b{margin:0;font-size:.92rem;line-height:1.3;flex:1;min-width:0}
+.pk-ic{width:42px;height:42px;border-radius:.7rem;object-fit:cover;flex:none;background:rgba(255,255,255,.06)}
+.pk-ic-i{display:grid;place-items:center;color:var(--cy);font-size:1.3rem}
+.pk-bot{display:flex;align-items:center;gap:.6rem;color:var(--cy)}
+.pk-cart{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:.9rem}
+.nom:hover .pk-cart,.nom.sel .pk-cart{background:var(--cy);border-color:var(--cy);color:#06142e}
+.pk-const{flex:1;height:26px;min-width:0}
+.pk-price{flex:none;padding:.3rem .8rem;border-radius:999px;background:rgba(139,220,255,.14);color:#fff;font-weight:800;font-size:.85rem}
+.nom.pkg:hover .in{transform:translateY(-2px)}
+
+/* ===== Pilih daerah + persen ===== */
+.rg-lbl{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a9bbd8;margin:.2rem 0 .5rem}
+.rgs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.1rem}
+.rg{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .9rem .35rem .35rem;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:#c9d7ee;font-weight:600;font-size:.84rem;transition:border-color .15s,background .15s}
+.rg:hover{border-color:rgba(139,220,255,.5);color:#fff}
+.rg.active{border-color:var(--cy);background:rgba(139,220,255,.14);color:#fff}
+.rg-i{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none}
+.rg-ii{display:grid;place-items:center;background:rgba(139,220,255,.14);color:var(--cy);font-size:.85rem}
+.rg .rgb{display:none;font-style:normal;font-size:.7rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;background:var(--cy);color:#06142e}
+.rg-panel{display:none;padding:1.3rem;border-radius:1rem;background:var(--glass);border:1px solid var(--line)}
+.rg-panel.show{display:block}
+.rg-head{display:flex;gap:1rem;align-items:center;margin-bottom:1.1rem}
+.rg-img{width:64px;height:64px;border-radius:.9rem;object-fit:cover;flex:none}
+.rg-head h4{margin:0;font-size:1.2rem}
+.rg-sub{color:#93a7c7;font-size:.82rem;margin-top:.2rem}
+.rg-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.rg-chip{padding:.5rem 1rem;border-radius:.7rem;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font-weight:700;font-size:.9rem;transition:background .15s,border-color .15s}
+.rg-chip:hover{border-color:rgba(139,220,255,.55)}
+.rg-chip.on{background:var(--cy);border-color:var(--cy);color:#06142e}
+.rg-step{display:inline-flex;align-items:center;gap:.5rem}
+.rg-step button{width:38px;height:38px;border-radius:.6rem;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-size:1.1rem;line-height:1}
+.rg-step button:hover{border-color:var(--cy)}
+.rg-in{width:84px;text-align:center;font-weight:700}
+.rg-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem;margin-top:1.2rem;padding-top:1rem;border-top:1px dashed var(--line)}
+.rg-cur{color:#fff;font-weight:700}
+
+.rg.rg-noimg{padding:.5rem 1rem}

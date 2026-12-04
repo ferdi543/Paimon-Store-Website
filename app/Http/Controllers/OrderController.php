@@ -69,7 +69,11 @@ class OrderController extends Controller
             $service = $services->get((int) $serviceId);
             $qtyInt = (int) $qty;
             $subtotal += $service->harga * $qtyInt;
-            $totalJam += $service->estimasi_jam * $qtyInt;
+            // Layanan satuan persen: estimasi proporsional (qty = jumlah persen), bukan dikali qty.
+            $jam = $service->isPercentUnit()
+                ? (int) ceil($service->estimasi_jam * $qtyInt / 100)
+                : $service->estimasi_jam * $qtyInt;
+            $totalJam += $jam;
 
             $lineItems[] = [
                 'service_id' => $service->id,
